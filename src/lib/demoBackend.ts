@@ -201,7 +201,7 @@ export function creaDemoBackend(): Backend {
       const p = await Notification.requestPermission();
       if (p !== 'granted') return 'negate';
       const reg = await navigator.serviceWorker?.getRegistration();
-      const opzioni = { body: 'Notifiche attive (modalità demo).', icon: '/icon-192.png' };
+      const opzioni = { body: 'Notifiche attive (modalità demo).', icon: '/icona-v2-192.png' };
       if (reg) await reg.showNotification('Drinkave', opzioni);
       else new Notification('Drinkave', opzioni);
       return 'attivate';
@@ -310,7 +310,7 @@ export function creaDemoBackend(): Backend {
       richiediAdmin();
       const reg = await navigator.serviceWorker?.getRegistration();
       if (reg && Notification.permission === 'granted') {
-        await reg.showNotification(titolo, { body: testo, icon: '/icon-192.png' });
+        await reg.showNotification(titolo, { body: testo, icon: '/icona-v2-192.png' });
         return { inviate: 1, errori: 0 };
       }
       return { inviate: 0, errori: 0 };

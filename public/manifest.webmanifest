@@ -5,19 +5,28 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#070a0a",
+  "background_color": "#660d0b",
   "theme_color": "#070a0a",
   "lang": "it",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icona-v2-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icona-v2-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icona-v2-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/"
 }
