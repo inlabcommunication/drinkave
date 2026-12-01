@@ -1,6 +1,7 @@
 import { DoorClosed, Eye, EyeOff, LogOut, Wine } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BottleViz } from '../components/BottleViz';
+import { InstallaApp } from '../components/InstallaApp';
 import { MiePrenotazioni } from '../components/MiePrenotazioni';
 import { NotificheCard } from '../components/NotificheButton';
 import { Deco, Loading } from '../components/Ui';
@@ -221,6 +222,7 @@ function AreaProfilo({ p }: { p: Profilo }) {
       ))}
 
       <div className="ornament" aria-hidden="true"><span>◆</span></div>
+      <InstallaApp />
       <NotificheCard />
 
       <div className="card stack">

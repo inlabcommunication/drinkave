@@ -359,3 +359,19 @@ tr:last-child td { border-bottom: 0; }
 .admin-nav { flex-wrap: wrap; overflow: visible; }
 .card.urgente { border-color: var(--red-2); background: radial-gradient(circle at 0% 0%, rgba(181, 34, 25, .35), transparent 70%), var(--card); }
 .card.urgente .stat { color: var(--gold-2); }
+
+/* ---------- Salva l'app ---------- */
+.installa { display: flex; align-items: center; gap: 12px; position: relative; padding: 12px 14px; border-color: rgba(202, 166, 119, .45); }
+.installa img { border-radius: 12px; flex: none; box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+.installa strong { display: block; font-size: .95rem; }
+.installa .chiudi { position: absolute; top: -10px; right: -8px; width: 26px; height: 26px; background: var(--bg); }
+.guida-sfondo { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .7); display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.guida { width: 100%; max-width: 440px; animation: sali .25s ease; }
+@keyframes sali { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.guida-passi { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 12px; }
+.guida-passi li { display: flex; gap: 12px; align-items: flex-start; font-size: .95rem; }
+.guida-passi .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: var(--cream); font-family: var(--display); }
+.guida-passi b { color: var(--gold-2); }
+.inline { vertical-align: -3px; color: var(--gold-2); }
+.guida-freccia { text-align: center; font-size: 2rem; color: var(--gold); animation: rimbalza 1.2s infinite; }
+@keyframes rimbalza { 50% { transform: translateY(6px); } }

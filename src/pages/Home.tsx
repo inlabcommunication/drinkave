@@ -1,6 +1,7 @@
 import { CalendarDays, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
 import { NotificheCard } from '../components/NotificheButton';
 import { BottleViz } from '../components/BottleViz';
+import { InstallaApp } from '../components/InstallaApp';
 import { GiornoBox } from '../components/MiePrenotazioni';
 import { dataEvento } from './Prenota';
 import { Ornament } from '../components/Ui';
@@ -40,6 +41,10 @@ export default function Home() {
           <a href="https://www.instagram.com/drinkave_bereculturale/" target="_blank" rel="noopener noreferrer"><span className="ring"><Instagram size={22} /></span>Instagram</a>
         </nav>
       </section>
+
+      <div style={{ marginTop: 16 }}>
+        <InstallaApp compatta />
+      </div>
 
       {bottiglia.data && (
         <>
