@@ -144,6 +144,8 @@ export interface Prenotazione {
   eventoTitolo: string;
   stato: StatoPrenotazione;
   creata: number;
+  /** tolta dall'elenco della gestione (resta visibile al cliente) */
+  archiviata?: boolean;
 }
 
 export interface RichiestaTavolo {

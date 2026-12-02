@@ -64,7 +64,8 @@ export interface Backend {
   deleteEvento(id: string): Promise<void>;
   listPrenotazioni(daData: number): Promise<Prenotazione[]>;
   setStatoPrenotazione(p: Prenotazione, stato: StatoPrenotazione): Promise<void>;
-  deletePrenotazioni(ids: string[]): Promise<void>;
+  /** Toglie le prenotazioni dall'elenco della gestione; il cliente continua a vederle. */
+  archiviaPrenotazioni(ids: string[]): Promise<void>;
   inviaNotifica(titolo: string, testo: string, link: string): Promise<{ inviate: number; errori: number }>;
 }
 

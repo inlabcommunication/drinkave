@@ -305,11 +305,11 @@ export function creaDemoBackend(): Backend {
     },
     async listPrenotazioni(daData) {
       richiediAdmin();
-      return leggi<Prenotazione[]>('prenotazioni', []).filter((x) => x.data >= daData).sort((a, b) => a.data - b.data);
+      return leggi<Prenotazione[]>('prenotazioni', []).filter((x) => x.data >= daData && !x.archiviata).sort((a, b) => a.data - b.data);
     },
-    async deletePrenotazioni(ids) {
+    async archiviaPrenotazioni(ids) {
       richiediAdmin();
-      scrivi('prenotazioni', leggi<Prenotazione[]>('prenotazioni', []).filter((x) => !ids.includes(x.id)));
+      scrivi('prenotazioni', leggi<Prenotazione[]>('prenotazioni', []).map((x) => (ids.includes(x.id) ? { ...x, archiviata: true } : x)));
     },
     async setStatoPrenotazione(pr, stato) {
       richiediAdmin();

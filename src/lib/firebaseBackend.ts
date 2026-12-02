@@ -513,13 +513,15 @@ export function creaFirebaseBackend(): Backend {
     async listPrenotazioni(daData) {
       await utenteAdmin();
       const s = await getDocs(query(collection(db, 'prenotazioni'), where('data', '>=', Math.round(daData)), orderBy('data')));
-      return s.docs.map((d) => ({ ...(d.data() as Prenotazione), id: d.id, creata: ms(d.data().creata) }));
+      return s.docs
+        .map((d) => ({ ...(d.data() as Prenotazione), id: d.id, creata: ms(d.data().creata) }))
+        .filter((p) => !p.archiviata);
     },
-    async deletePrenotazioni(ids) {
+    async archiviaPrenotazioni(ids) {
       await utenteAdmin();
       for (let i = 0; i < ids.length; i += 400) {
         const batch = writeBatch(db);
-        ids.slice(i, i + 400).forEach((id) => batch.delete(doc(db, 'prenotazioni', id)));
+        ids.slice(i, i + 400).forEach((id) => batch.update(doc(db, 'prenotazioni', id), { archiviata: true }));
         await batch.commit();
       }
     },

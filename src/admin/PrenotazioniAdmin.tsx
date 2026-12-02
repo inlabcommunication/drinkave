@@ -1,4 +1,4 @@
-import { Check, Download, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Archive, Check, Download, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { etichettaStato, GiornoBox } from '../components/MiePrenotazioni';
 import { Loading } from '../components/Ui';
@@ -78,7 +78,7 @@ function Lista({ b }: { b: Backend }) {
     if (!ids.length || !confirm(domanda)) return;
     setBusy('elimina');
     try {
-      await b.deletePrenotazioni(ids);
+      await b.archiviaPrenotazioni(ids);
     } finally {
       setBusy(null);
       ricarica();
@@ -112,9 +112,9 @@ function Lista({ b }: { b: Backend }) {
           className="btn ghost sm"
           style={{ alignSelf: 'flex-start' }}
           disabled={busy === 'elimina'}
-          onClick={() => elimina(chiuse.map((p) => p.id), `Eliminare definitivamente ${chiuse.length} prenotazioni annullate o rifiutate?`)}
+          onClick={() => elimina(chiuse.map((p) => p.id), `Togliere dall'elenco ${chiuse.length} prenotazioni annullate o rifiutate? I clienti le vedranno ancora nel loro profilo.`)}
         >
-          <Trash2 size={14} /> Elimina annullate e rifiutate ({chiuse.length})
+          <Archive size={14} /> Togli dall'elenco annullate e rifiutate ({chiuse.length})
         </button>
       )}
       {caricamento && <Loading />}
@@ -152,8 +152,8 @@ function Lista({ b }: { b: Backend }) {
                       </button>
                     )}
                     {(p.stato === 'annullata' || p.stato === 'rifiutata') && (
-                      <button className="btn ghost sm" disabled={busy === p.id} onClick={() => elimina([p.id], 'Eliminare definitivamente questa prenotazione?')}>
-                        <Trash2 size={14} /> Elimina
+                      <button className="btn ghost sm" disabled={busy === p.id} onClick={() => elimina([p.id], "Togliere questa prenotazione dall'elenco? Il cliente la vedrà ancora nel suo profilo.")}>
+                        <Archive size={14} /> Archivia
                       </button>
                     )}
                   </div>
