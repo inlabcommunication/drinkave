@@ -207,6 +207,11 @@ export function creaDemoBackend(): Backend {
       return 'attivate';
     },
 
+    async provaNotifica() {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg && Notification.permission === 'granted') await reg.showNotification('Notifica di prova', { body: 'Funziona!' });
+      return { dispositivi: 1, inviate: 1, errori: 0 };
+    },
     async adminLogin(email, password) {
       await attesa();
       if (!email || !password) throw new ErroreUtente('Inserisci email e password.');

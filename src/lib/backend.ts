@@ -41,6 +41,8 @@ export interface Backend {
   annullaPrenotazione(p: Prenotazione): Promise<void>;
   // Notifiche
   attivaNotifiche(): Promise<PushResult>;
+  /** Manda una notifica di prova ai dispositivi dell'utente collegato. */
+  provaNotifica(): Promise<{ dispositivi: number; inviate: number; errori: number }>;
   // Gestione (solo admin)
   adminLogin(email: string, password: string): Promise<void>;
   adminLogout(): Promise<void>;

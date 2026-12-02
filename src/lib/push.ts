@@ -9,7 +9,18 @@ export function statoNotifiche(): 'attive' | 'negate' | 'da-chiedere' | 'non-sup
 }
 
 export async function attivaNotifiche(): Promise<PushResult> {
+  if (!('Notification' in window)) return 'non-supportate';
+  // Il permesso va chiesto SUBITO, dentro il tocco dell'utente: su iPhone, se prima si aspetta altro, la richiesta viene ignorata.
+  if (Notification.permission === 'default') {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') return 'negate';
+  }
+  if (Notification.permission === 'denied') return 'negate';
   return (await backend()).attivaNotifiche();
+}
+
+export async function provaNotifica() {
+  return (await backend()).provaNotifica();
 }
 
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);

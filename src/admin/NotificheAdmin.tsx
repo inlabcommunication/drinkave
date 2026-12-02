@@ -1,5 +1,6 @@
 import { BellRing, Send } from 'lucide-react';
-import { messaggioPush, statoNotifiche } from '../lib/push';
+import { attivaNotifiche, messaggioPush, provaNotifica, statoNotifiche } from '../lib/push';
+import { diagnosticaPush } from '../lib/diag';
 import { isIOS, isStandalone } from '../lib/install';
 import { useState } from 'react';
 import type { Backend } from '../lib/backend';
@@ -83,7 +84,7 @@ function AvvisiGestore({ b }: { b: Backend }) {
   async function attiva() {
     setBusy(true);
     setMsg(null);
-    const r = await b.attivaNotifiche();
+    const r = await attivaNotifiche().catch(() => 'errore' as const);
     if (r === 'attivate') {
       try {
         localStorage.setItem(CHIAVE_ATTIVI, '1');
@@ -92,7 +93,7 @@ function AvvisiGestore({ b }: { b: Backend }) {
       }
       setAttivi(true);
     } else {
-      setMsg(messaggioPush[r]);
+      setMsg(r === 'errore' && diagnosticaPush.errore ? `${messaggioPush[r]} (dettaglio: ${diagnosticaPush.errore})` : messaggioPush[r]);
     }
     setBusy(false);
   }
@@ -108,6 +109,23 @@ function AvvisiGestore({ b }: { b: Backend }) {
       ) : attivi ? (
         <>
           <div className="msg ok">✓ Avvisi attivi su questo dispositivo.</div>
+          <button
+            className="btn ghost sm"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const r = await provaNotifica();
+                setMsg(r.inviate ? `Notifica di prova inviata a ${r.inviate} dispositivo/i.` : 'Questo dispositivo non risulta registrato: tocca “Riattivali”.');
+              } catch (e) {
+                setMsg(e instanceof Error ? e.message : 'Prova non riuscita.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Invia una notifica di prova
+          </button>
           <button className="link-btn" style={{ textAlign: 'left' }} onClick={attiva} disabled={busy}>
             {busy ? 'Un momento…' : 'Non arrivano più? Riattivali'}
           </button>
@@ -117,7 +135,7 @@ function AvvisiGestore({ b }: { b: Backend }) {
           <BellRing size={16} /> {busy ? 'Attivazione…' : 'Attiva avvisi su questo dispositivo'}
         </button>
       )}
-      {msg && <div className="msg err">{msg}</div>}
+      {msg && <div className="msg info">{msg}</div>}
     </div>
   );
 }

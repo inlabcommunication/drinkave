@@ -28,6 +28,7 @@ import {
 import type { Backend } from './backend';
 import { ErroreUtente } from './backend';
 import { firebaseConfig, vapidKey } from './config';
+import { diagnosticaPush } from './diag';
 import type { Bottiglia, Cliente, Evento, Menu, NewsItem, Parola, PodcastEpisode, Prenotazione, Profilo, Quota } from './types';
 import { emailDaTelefono, normalizzaTelefono, uid as nuovoId } from './util';
 
@@ -313,38 +314,65 @@ export function creaFirebaseBackend(): Backend {
     },
 
     async attivaNotifiche() {
-      const { getMessaging, getToken, isSupported } = await import('firebase/messaging');
-      await auth.authStateReady();
-      if (!auth.currentUser) return 'accedi';
-      if (!('Notification' in window) || !('serviceWorker' in navigator) || !(await isSupported())) {
-        return 'non-supportate';
-      }
-      const permesso = await Notification.requestPermission();
-      if (permesso !== 'granted') return 'negate';
+      // Ogni passaggio ha un limite di tempo: l'app non deve mai restare bloccata.
+      const entro = <T,>(p: Promise<T>, ms: number, passo: string) =>
+        Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`tempo scaduto: ${passo}`)), ms))]);
       try {
-        const reg = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js'));
-        await navigator.serviceWorker.ready;
-        const token = await getToken(getMessaging(app), { vapidKey, serviceWorkerRegistration: reg });
-        if (!token) return 'errore';
+        if (!('Notification' in window) || !('serviceWorker' in navigator)) return 'non-supportate';
+        if (Notification.permission === 'default') {
+          const p = await entro(Notification.requestPermission(), 60_000, 'permesso');
+          if (p !== 'granted') return 'negate';
+        }
+        if (Notification.permission !== 'granted') return 'negate';
+        await entro(auth.authStateReady(), 10_000, 'accesso');
+        if (!auth.currentUser) return 'accedi';
+        const { getMessaging, getToken, isSupported } = await entro(import('firebase/messaging'), 15_000, 'caricamento');
+        if (!(await entro(isSupported(), 10_000, 'compatibilità'))) return 'non-supportate';
+        const reg =
+          (await navigator.serviceWorker.getRegistration('/')) ??
+          (await entro(navigator.serviceWorker.register('/sw.js'), 15_000, 'registrazione service worker'));
+        await entro(navigator.serviceWorker.ready, 15_000, 'service worker');
+        const token = await entro(getToken(getMessaging(app), { vapidKey, serviceWorkerRegistration: reg }), 20_000, 'codice notifiche');
+        if (!token) {
+          diagnosticaPush.errore = 'codice notifiche vuoto';
+          return 'errore';
+        }
         // Il server collega il dispositivo all'utente (serve per gli avvisi mirati: conferma tavolo, nuove richieste ai gestori).
-        const r = await fetch('/api/registra-dispositivo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
-          body: JSON.stringify({ token }),
-        }).catch(() => null);
+        const r = await entro(
+          fetch('/api/registra-dispositivo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+            body: JSON.stringify({ token }),
+          }),
+          15_000,
+          'registrazione sul server',
+        ).catch(() => null);
         if (!r?.ok) {
-          // Riserva: salvataggio diretto (con l'utente se le regole lo consentono, altrimenti senza).
           try {
             await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp(), uid: auth.currentUser.uid });
           } catch {
             await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp() });
           }
         }
+        diagnosticaPush.errore = '';
         return 'attivate';
       } catch (e) {
         console.error(e);
+        diagnosticaPush.errore = (e as { code?: string; message?: string })?.code || (e as Error)?.message || String(e);
         return 'errore';
       }
+    },
+    async provaNotifica() {
+      const u = auth.currentUser;
+      if (!u) throw new ErroreUtente('Accedi per provare le notifiche.');
+      const r = await fetch('/api/prova', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+        body: '{}',
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new ErroreUtente(j.errore || 'Prova non riuscita.');
+      return { dispositivi: j.dispositivi ?? 0, inviate: j.inviate ?? 0, errori: j.errori ?? 0 };
     },
 
     async adminLogin(email, password) {

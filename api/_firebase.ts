@@ -74,7 +74,12 @@ export async function invia(db: Firestore, a: App, tokens: string[], titolo: str
     const r = await getMessaging(a).sendEachForMulticast({
       tokens: gruppo,
       data: { title: titolo, body: messaggio, link: sicuro },
-      webpush: { headers: { Urgency: 'high', TTL: '86400' } },
+      webpush: {
+        headers: { Urgency: 'high', TTL: '86400' },
+        // anche come "notification": alcuni browser (Safari su iPhone) la gestiscono meglio
+        notification: { title: titolo, body: messaggio, icon: '/icona-v2-192.png' },
+        fcmOptions: { link: sicuro },
+      },
     });
     r.responses.forEach((x, j) => {
       if (x.success) return void inviate++;
