@@ -1,5 +1,6 @@
 import { BookOpen, CalendarDays, Home as HomeIcon, LayoutDashboard, UserRound, Wine } from 'lucide-react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { backend } from './lib/backend';
 import { Loading } from './components/Ui';
 import { DEMO } from './lib/config';
 import { useRoute } from './lib/router';
@@ -28,6 +29,16 @@ export default function App() {
   const admin = sezione === 'gestione';
   const cliente = useCliente();
   const gestore = useAdmin();
+  const chi = cliente?.uid ?? gestore?.email ?? null;
+
+  // Chi ha già permesso le notifiche viene ricollegato in automatico al proprio account a ogni apertura:
+  // così gli avvisi mirati (conferma tavolo, nuove richieste) arrivano sempre al telefono giusto.
+  useEffect(() => {
+    if (DEMO || !chi || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    backend()
+      .then((b) => b.attivaNotifiche())
+      .catch(() => undefined);
+  }, [chi]);
   const attiva = sezione === 'parola' ? 'area' : sezione;
 
   let pagina;
