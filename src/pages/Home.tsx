@@ -38,7 +38,6 @@ export default function Home() {
           <a href="#/prenota/eventi"><span className="ring"><PartyPopper size={22} /></span>Eventi</a>
           <a href="#/news"><span className="ring"><Newspaper size={22} /></span>News</a>
           <a href="#/podcast"><span className="ring"><Mic size={22} /></span>Podcast</a>
-          <a href="https://www.instagram.com/drinkave_bereculturale/" target="_blank" rel="noopener noreferrer"><span className="ring"><Instagram size={22} /></span>Instagram</a>
         </nav>
       </section>
 
