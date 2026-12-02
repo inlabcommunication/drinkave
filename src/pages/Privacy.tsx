@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 
 /** Contatto per le richieste privacy. Se vuoto si indicano DM Instagram e il locale. */
-const EMAIL_PRIVACY = '';
+const EMAIL_PRIVACY = 'nicolarusso@ymail.com';
 const AGGIORNATA = '2 dicembre 2026';
 
 export default function Privacy() {
