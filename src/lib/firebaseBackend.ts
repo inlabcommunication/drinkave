@@ -406,7 +406,8 @@ export function creaFirebaseBackend(): Backend {
     },
     async saveMenu(m) {
       await utenteAdmin();
-      await setDoc(doc(db, 'contenuti', 'menu'), { ...m, aggiornato: Date.now() });
+      // JSON: toglie i campi vuoti (undefined) che Firestore non accetta
+      await setDoc(doc(db, 'contenuti', 'menu'), JSON.parse(JSON.stringify({ ...m, aggiornato: Date.now() })));
     },
     async saveNews(n) {
       await utenteAdmin();

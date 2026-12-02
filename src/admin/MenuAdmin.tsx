@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, FileDown, Plus, Trash2 } from 'lucide-react';
+import { cartaAffinita } from '../data/cartaAffinita';
 import { useEffect, useState } from 'react';
 import { Loading } from '../components/Ui';
 import type { Backend } from '../lib/backend';
@@ -51,6 +52,8 @@ export default function MenuAdmin({ b }: { b: Backend }) {
     setBusy(true);
     try {
       const pulito: Menu = {
+        titolo: menu.titolo?.trim() || '',
+        sottotitolo: menu.sottotitolo?.trim() || '',
         categorie: menu.categorie
           .filter((c) => c.nome.trim())
           .map((c) => ({ ...c, nome: c.nome.trim(), voci: c.voci.filter((v) => v.nome.trim()) })),
@@ -76,6 +79,39 @@ export default function MenuAdmin({ b }: { b: Backend }) {
         </button>
       </div>
       {stato && <div className={`msg ${stato.ok ? 'ok' : 'err'}`}>{stato.testo}</div>}
+
+      <div className="card stack">
+        <div className="row">
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <strong>Carta “{cartaAffinita.titolo}”</strong>
+            <div className="muted small">Carica tutte le voci della carta del locale ({cartaAffinita.categorie.reduce((n, c) => n + c.voci.length, 0)} voci). Poi aggiungi i prezzi e premi Salva.</div>
+          </div>
+          <button
+            className="btn ghost sm"
+            onClick={() => {
+              const vuoto = menu.categorie.length === 0;
+              if (vuoto || confirm('Sostituire il menu attuale con la carta “Affinità clandestine”? (Le modifiche diventano visibili solo dopo “Salva”.)')) {
+                setMenu(structuredClone(cartaAffinita));
+                setModificato(true);
+                setStato({ ok: true, testo: 'Carta caricata: controlla, aggiungi i prezzi e premi “Salva modifiche”.' });
+              }
+            }}
+          >
+            <FileDown size={14} /> Carica la carta
+          </button>
+        </div>
+      </div>
+
+      <div className="card stack">
+        <label className="field">
+          <span>Titolo della carta (facoltativo)</span>
+          <input value={menu.titolo ?? ''} onChange={(e) => { setMenu({ ...menu, titolo: e.target.value }); setModificato(true); }} placeholder="Es. Affinità clandestine" />
+        </label>
+        <label className="field">
+          <span>Sottotitolo (facoltativo)</span>
+          <input value={menu.sottotitolo ?? ''} onChange={(e) => { setMenu({ ...menu, sottotitolo: e.target.value }); setModificato(true); }} />
+        </label>
+      </div>
 
       {menu.categorie.map((c, ci) => (
         <div key={c.id} className="card stack">
@@ -118,9 +154,13 @@ export default function MenuAdmin({ b }: { b: Backend }) {
                 <input value={v.descrizione} onChange={(e) => setVoce(ci, vi, { descrizione: e.target.value })} />
               </label>
               <div className="row">
-                <label className="field" style={{ flex: 1, minWidth: 160 }}>
+                <label className="field" style={{ flex: 1, minWidth: 140 }}>
                   <span>Etichetta (facoltativa)</span>
-                  <input value={v.tag ?? ''} onChange={(e) => setVoce(ci, vi, { tag: e.target.value })} placeholder="Es. Novità, Analcolico" />
+                  <input value={v.tag ?? ''} onChange={(e) => setVoce(ci, vi, { tag: e.target.value })} placeholder="Es. Sour, Analcolico" />
+                </label>
+                <label className="field" style={{ flex: 1, minWidth: 140 }}>
+                  <span>Sottogruppo (facoltativo)</span>
+                  <input value={v.gruppo ?? ''} onChange={(e) => setVoce(ci, vi, { gruppo: e.target.value })} placeholder="Es. Intingoli proibiti" />
                 </label>
                 <div className="row" style={{ alignSelf: 'flex-end' }}>
                   <button className="icon-btn" title="Sposta su" onClick={() => setCat(ci, { voci: sposta(c.voci, vi, -1) })}><ArrowUp size={16} /></button>

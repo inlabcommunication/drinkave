@@ -9,8 +9,9 @@ export default function MenuPage() {
     <div className="wrap page">
       <header className="center">
         <div className="eyebrow">La carta</div>
-        <h1>Menu</h1>
+        <h1>{data?.titolo || 'Menu'}</h1>
         <Deco />
+        {data?.sottotitolo && <p className="tagline" style={{ marginTop: 8 }}>{data.sottotitolo}</p>}
       </header>
 
       {caricamento && <Loading />}
@@ -40,8 +41,10 @@ export default function MenuPage() {
           <h2>{c.nome}</h2>
           {c.nota && <p className="nota">{c.nota}</p>}
           <div className="card" style={{ marginTop: 14, paddingTop: 4, paddingBottom: 4 }}>
-            {c.voci.map((v) => (
-              <article key={v.id} className="voce">
+            {c.voci.map((v, i) => (
+              <div key={v.id}>
+              {v.gruppo && v.gruppo !== c.voci[i - 1]?.gruppo && <h4 className="gruppo">{v.gruppo}</h4>}
+              <article className="voce">
                 <div className="voce-head">
                   <h3>{v.nome}</h3>
                   <span className="dots" />
@@ -50,6 +53,7 @@ export default function MenuPage() {
                 {v.descrizione && <p>{v.descrizione}</p>}
                 {v.tag && <span className="tag">{v.tag}</span>}
               </article>
+              </div>
             ))}
           </div>
         </section>

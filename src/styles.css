@@ -382,3 +382,5 @@ tr:last-child td { border-bottom: 0; }
 .privacy h3 { margin-top: 10px; color: var(--gold-2); }
 .privacy ul { padding-left: 18px; margin: 0; display: grid; gap: 8px; }
 .privacy p, .privacy li { line-height: 1.6; }
+.gruppo { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; color: #e0857a; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+.voce + div > .gruppo, .card > div:first-child > .gruppo { border-top: 0; padding-top: 4px; }

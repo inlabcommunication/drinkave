@@ -1,37 +1,10 @@
+import { cartaAffinita } from '../data/cartaAffinita';
 import type { Bottiglia, Evento, Menu, NewsItem, Parola, PodcastEpisode } from './types';
 
 const giorno = 86_400_000;
 const ora = Date.now();
 
-export const menuIniziale: Menu = {
-  categorie: [
-    {
-      id: 'signature',
-      nome: 'Signature',
-      nota: 'Le creazioni della casa',
-      voci: [
-        { id: 's1', nome: 'Parola d’Ordine', descrizione: 'Bourbon, vermouth rosso, amaro alle erbe, bitter al cacao', prezzo: '12', tag: 'Forte' },
-        { id: 's2', nome: 'Porta Chiusa', descrizione: 'Gin, liquore ai fiori di sambuco, limone, albume, lavanda', prezzo: '11' },
-        { id: 's3', nome: 'Luna di Contrabbando', descrizione: 'Rum scuro, caffè, vaniglia bourbon, scorza d’arancia', prezzo: '12' },
-      ],
-    },
-    {
-      id: 'classici',
-      nome: 'Classici',
-      voci: [
-        { id: 'c1', nome: 'Negroni', descrizione: 'Gin, bitter, vermouth rosso', prezzo: '10' },
-        { id: 'c2', nome: 'Old Fashioned', descrizione: 'Rye whiskey, zucchero, Angostura', prezzo: '11' },
-        { id: 'c3', nome: 'Martinez', descrizione: 'Old Tom gin, vermouth, maraschino', prezzo: '11' },
-      ],
-    },
-    {
-      id: 'analcolici',
-      nome: 'Senza alcol',
-      voci: [{ id: 'a1', nome: 'Proibito', descrizione: 'Tè nero affumicato, miele, limone, soda allo zenzero', prezzo: '8', tag: 'Analcolico' }],
-    },
-  ],
-  aggiornato: ora,
-};
+export const menuIniziale: Menu = cartaAffinita;
 
 export const newsIniziali: NewsItem[] = [
   {

@@ -4,6 +4,8 @@ export interface MenuItem {
   descrizione: string;
   prezzo: string;
   tag?: string;
+  /** sottogruppo dentro la categoria (es. “Intingoli proibiti”) */
+  gruppo?: string;
 }
 
 export interface MenuCategory {
@@ -14,6 +16,9 @@ export interface MenuCategory {
 }
 
 export interface Menu {
+  /** titolo della carta (es. “Affinità clandestine”) */
+  titolo?: string;
+  sottotitolo?: string;
   categorie: MenuCategory[];
   aggiornato?: number;
 }
