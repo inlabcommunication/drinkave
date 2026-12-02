@@ -76,7 +76,7 @@ function Accesso() {
     if (modo === 'registrati') {
       if (f.email.trim() && !emailValida(f.email)) return setErrore('L’email non sembra corretta (puoi anche lasciarla vuota).');
       if (f.password.length < 6) return setErrore('La password deve avere almeno 6 caratteri.');
-      if (!f.privacy) return setErrore('Per registrarti devi accettare l’informativa sulla privacy.');
+      if (!f.privacy) return setErrore('Per registrarti devi essere maggiorenne e aver letto l’informativa privacy.');
     } else if (!f.password) return setErrore('Inserisci la password.');
 
     setBusy(true);
@@ -175,7 +175,7 @@ function Accesso() {
           <>
             <label className="check">
               <input type="checkbox" checked={f.privacy} onChange={set('privacy')} />
-              <span>Ho letto l’<a href="#/privacy">informativa privacy</a> e acconsento al trattamento dei miei dati. *</span>
+              <span>Dichiaro di essere maggiorenne e di aver letto l’<a href="#/privacy">informativa privacy</a>. *</span>
             </label>
             <label className="check">
               <input type="checkbox" checked={f.marketing} onChange={set('marketing')} />
