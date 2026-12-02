@@ -326,11 +326,19 @@ export function creaFirebaseBackend(): Backend {
         await navigator.serviceWorker.ready;
         const token = await getToken(getMessaging(app), { vapidKey, serviceWorkerRegistration: reg });
         if (!token) return 'errore';
-        try {
-          // con l'utente: serve per gli avvisi mirati (conferma tavolo, nuove richieste ai gestori)
-          await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp(), uid: auth.currentUser.uid });
-        } catch {
-          await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp() });
+        // Il server collega il dispositivo all'utente (serve per gli avvisi mirati: conferma tavolo, nuove richieste ai gestori).
+        const r = await fetch('/api/registra-dispositivo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+          body: JSON.stringify({ token }),
+        }).catch(() => null);
+        if (!r?.ok) {
+          // Riserva: salvataggio diretto (con l'utente se le regole lo consentono, altrimenti senza).
+          try {
+            await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp(), uid: auth.currentUser.uid });
+          } catch {
+            await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp() });
+          }
         }
         return 'attivate';
       } catch (e) {
