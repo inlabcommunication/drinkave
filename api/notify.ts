@@ -7,8 +7,8 @@ export default async function handler(req: Req, res: Res) {
   let a;
   try {
     a = app();
-  } catch {
-    return res.status(500).json({ errore: 'Notifiche non configurate sul server (FIREBASE_SERVICE_ACCOUNT).' });
+  } catch (e) {
+    return res.status(500).json({ errore: `Notifiche non configurate sul server. ${(e as Error).message}` });
   }
   const uid = await uidDa(req, a);
   if (!uid) return res.status(401).json({ errore: 'Non autenticato' });

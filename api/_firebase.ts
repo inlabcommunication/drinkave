@@ -11,8 +11,17 @@ export type Res = ServerResponse & { status: (c: number) => Res; json: (b: unkno
 export function app(): App {
   if (getApps().length) return getApps()[0];
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT mancante');
-  return initializeApp({ credential: cert(JSON.parse(raw)) });
+  if (!raw) throw new Error('Chiave mancante: su Vercel non c’è la variabile FIREBASE_SERVICE_ACCOUNT (o manca il Redeploy).');
+  let json: Record<string, string>;
+  try {
+    json = JSON.parse(raw.trim());
+  } catch {
+    throw new Error('Chiave incollata male: FIREBASE_SERVICE_ACCOUNT deve contenere tutto il file JSON, dalla prima { all’ultima }.');
+  }
+  if (json.project_id !== 'drinkave' || !json.private_key || !json.client_email) {
+    throw new Error(`Chiave non valida: il file JSON deve essere quello del progetto “drinkave” (trovato: “${json.project_id ?? '?'}”).`);
+  }
+  return initializeApp({ credential: cert(json) });
 }
 
 export const testo = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
