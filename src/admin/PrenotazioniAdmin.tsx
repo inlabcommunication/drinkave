@@ -5,6 +5,7 @@ import { Loading } from '../components/Ui';
 import type { Backend } from '../lib/backend';
 import type { Evento, Prenotazione } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { euro, uid } from '../lib/util';
 
 const inizioOggi = () => {
@@ -49,7 +50,8 @@ export default function PrenotazioniAdmin({ b }: { b: Backend }) {
 }
 
 function Lista({ b }: { b: Backend }) {
-  const { data, caricamento, ricarica } = useAsync(() => b.listPrenotazioni(inizioOggi()));
+  const { data, caricamento, ricarica, aggiorna } = useAsync(() => b.listPrenotazioni(inizioOggi()));
+  useAggiorna(aggiorna);
   const [filtro, setFiltro] = useState<'tutte' | 'richiesta' | 'tavolo' | 'evento'>('tutte');
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -140,7 +142,8 @@ function Lista({ b }: { b: Backend }) {
 const toLocal = (ms: number) => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 function EventiAdmin({ b }: { b: Backend }) {
-  const { data, caricamento, ricarica } = useAsync(() => b.listEventi(true));
+  const { data, caricamento, ricarica, aggiorna } = useAsync(() => b.listEventi(true));
+  useAggiorna(aggiorna);
   const [edit, setEdit] = useState<Evento | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

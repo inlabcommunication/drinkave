@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { backend } from '../lib/backend';
 import type { Prenotazione } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { Loading } from './Ui';
 
 export const etichettaStato: Record<Prenotazione['stato'], [string, string]> = {
@@ -24,7 +25,8 @@ export function GiornoBox({ ms }: { ms: number }) {
 
 /** Prenotazioni del cliente (area personale): prossime in evidenza, con annullamento. */
 export function MiePrenotazioni({ uid }: { uid: string }) {
-  const { data, caricamento, ricarica } = useAsync(async () => (await backend()).miePrenotazioni(), [uid]);
+  const { data, caricamento, ricarica, aggiorna } = useAsync(async () => (await backend()).miePrenotazioni(), [uid]);
+  useAggiorna(aggiorna);
   const [busy, setBusy] = useState<string | null>(null);
   const limite = Date.now() - 6 * 3600_000;
   const prossime = (data ?? []).filter((p) => p.data >= limite).sort((a, b) => a.data - b.data);

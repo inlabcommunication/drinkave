@@ -1,10 +1,11 @@
 import { Errore, Loading } from '../components/Ui';
 import type { Backend } from '../lib/backend';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { formatDataOra } from '../lib/util';
 
 export default function Dashboard({ b }: { b: Backend }) {
-  const { data, errore, ricarica } = useAsync(async () => {
+  const { data, errore, ricarica, aggiorna } = useAsync(async () => {
     const oggi = new Date();
     oggi.setHours(0, 0, 0, 0);
     const [clienti, news, podcast, parola, menu, bottiglie, prenotazioni] = await Promise.all([
@@ -32,6 +33,7 @@ export default function Dashboard({ b }: { b: Backend }) {
     };
   });
 
+  useAggiorna(aggiorna);
   if (errore) return <Errore testo={`Panoramica non disponibile: ${errore}`} onRiprova={ricarica} />;
   if (!data) return <Loading />;
 

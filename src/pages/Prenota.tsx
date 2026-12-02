@@ -6,6 +6,7 @@ import { backend, ErroreUtente } from '../lib/backend';
 import { vai } from '../lib/router';
 import type { Evento } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { useCliente } from '../lib/useCliente';
 import { euro } from '../lib/util';
 
@@ -142,7 +143,8 @@ function Tavolo({ abilitato }: { abilitato: boolean }) {
 }
 
 function Eventi({ abilitato }: { abilitato: boolean }) {
-  const { data, caricamento, errore, ricarica, setData } = useAsync(async () => (await backend()).listEventi());
+  const { data, caricamento, errore, ricarica, aggiorna, setData } = useAsync(async () => (await backend()).listEventi());
+  useAggiorna(aggiorna);
   if (caricamento) return <Loading />;
   if (errore) return <Errore testo="Non riusciamo a caricare gli eventi." onRiprova={ricarica} />;
   if (!data?.length) return <div className="empty">Nessun evento in programma. Attiva le notifiche per sapere quando ne annunciamo uno.</div>;

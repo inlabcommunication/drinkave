@@ -16,12 +16,18 @@ self.addEventListener('push', (event) => {
   const body = data.body || notification.body || '';
   const link = data.link || '/';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: '/icona-v2-192.png',
-      badge: '/icona-v2-192.png',
-      data: { link },
-    })
+    Promise.all([
+      self.registration.showNotification(title, {
+        body,
+        icon: '/icona-v2-192.png',
+        badge: '/icona-v2-192.png',
+        data: { link },
+      }),
+      // l'app eventualmente aperta aggiorna subito i dati (es. nuova prenotazione in elenco)
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) =>
+        list.forEach((c) => c.postMessage({ tipo: 'aggiorna' }))
+      ),
+    ])
   );
 });
 
@@ -33,8 +39,9 @@ self.addEventListener('notificationclick', (event) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const client of list) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          client.navigate(target);
-          return client.focus();
+          // stessa app già aperta: porta in primo piano, vai alla pagina e ricarica i dati
+          client.postMessage({ tipo: 'aggiorna' });
+          return client.focus().then((c) => (c || client).navigate(target)).catch(() => client.navigate(target));
         }
       }
       return self.clients.openWindow(target);

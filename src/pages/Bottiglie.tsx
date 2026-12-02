@@ -5,6 +5,7 @@ import { Deco, Errore, Loading } from '../components/Ui';
 import { backend, ErroreUtente } from '../lib/backend';
 import type { Bottiglia } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { useCliente } from '../lib/useCliente';
 import { euro } from '../lib/util';
 
@@ -19,6 +20,7 @@ function StatoBadge({ b }: { b: Bottiglia }) {
 export default function BottigliePage({ id }: { id?: string }) {
   const cliente = useCliente();
   const bottiglie = useAsync(async () => (await backend()).listBottiglie());
+  useAggiorna(bottiglie.aggiorna);
   const quote = useAsync(async () => (cliente ? (await backend()).mieQuote() : []), [cliente?.uid]);
 
   const mie = useMemo(() => {

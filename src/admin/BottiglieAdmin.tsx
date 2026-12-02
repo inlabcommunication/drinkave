@@ -5,6 +5,7 @@ import { Loading } from '../components/Ui';
 import type { Backend } from '../lib/backend';
 import type { Bottiglia, Quota } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
+import { useAggiorna } from '../lib/useAggiorna';
 import { euro, formatDataOra, uid } from '../lib/util';
 
 const categorie = ['Vino rosso', 'Vino bianco', 'Rosato', 'Bollicine', 'Distillato', 'Liquore', 'Amaro'];
@@ -24,7 +25,8 @@ const nuova = (): Bottiglia => ({
 });
 
 export default function BottiglieAdmin({ b }: { b: Backend }) {
-  const { data, caricamento, ricarica } = useAsync(() => b.listBottiglie(true));
+  const { data, caricamento, ricarica, aggiorna } = useAsync(() => b.listBottiglie(true));
+  useAggiorna(aggiorna);
   const [edit, setEdit] = useState<Bottiglia | null>(null);
   const [aperta, setAperta] = useState<string | null>(null);
 

@@ -18,5 +18,14 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
       .finally(() => setCaricamento(false));
   }, [run]);
   useEffect(ricarica, [ricarica]);
-  return { data, errore, caricamento, ricarica, setData };
+  /** Ricarica in silenzio (senza "Caricamento…"): per gli aggiornamenti automatici. */
+  const aggiorna = useCallback(() => {
+    run()
+      .then((d) => {
+        setData(d);
+        setErrore(null);
+      })
+      .catch((e) => console.error(e));
+  }, [run]);
+  return { data, errore, caricamento, ricarica, aggiorna, setData };
 }
