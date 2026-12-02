@@ -384,3 +384,16 @@ tr:last-child td { border-bottom: 0; }
 .privacy p, .privacy li { line-height: 1.6; }
 .gruppo { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; color: #e0857a; margin: 18px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
 .voce + div > .gruppo, .card > div:first-child > .gruppo { border-top: 0; padding-top: 4px; }
+
+/* Campi data/ora su iPhone: Safari li disegna più alti e larghi, li riallineo agli altri campi */
+.grid2 > * { min-width: 0; }
+.field input, .field select { height: 48px; min-height: 48px; }
+.field input[type='date'], .field input[type='time'], .field input[type='datetime-local'] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%;
+  line-height: normal; text-align: left;
+}
+.field input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.field input::-webkit-calendar-picker-indicator { filter: invert(.8); opacity: .8; }
+.field select { -webkit-appearance: none; appearance: none; padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23caa677' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; }
