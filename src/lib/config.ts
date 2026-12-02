@@ -12,7 +12,10 @@ export const firebaseConfig = {
   appId: (env.VITE_FIREBASE_APP_ID as string | undefined) || '1:988958870080:web:77ff0229439e3ec9b66da5',
 };
 
-export const vapidKey = env.VITE_FIREBASE_VAPID_KEY as string | undefined;
+// Chiave pubblica per le notifiche web (Cloud Messaging → Certificati push web). Non è segreta.
+export const vapidKey =
+  (env.VITE_FIREBASE_VAPID_KEY as string | undefined) ||
+  'BK_9T4LtqsSnWBmWJ9H-1WNIyItmr1MoYhYrYZB_Jm04FxcmSpKNxf2q6uRLepXNowkVIVhC8FzCFVhQVCpWy-I';
 
 /** Modalità demo (dati nel browser) solo se richiesta esplicitamente con VITE_DEMO=1. */
 export const DEMO = env.VITE_DEMO === '1' || !firebaseConfig.apiKey || !firebaseConfig.projectId;

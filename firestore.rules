@@ -182,7 +182,8 @@ service cloud.firestore {
     match /pushTokens/{token} {
       allow read: if false;
       allow create, update: if signedIn()
-        && request.resource.data.keys().hasOnly(['token', 'creato'])
+        && request.resource.data.keys().hasOnly(['token', 'creato', 'uid'])
+        && (!('uid' in request.resource.data) || request.resource.data.uid == request.auth.uid)
         && request.resource.data.token == token
         && token.size() < 400
         && request.resource.data.creato == request.time;

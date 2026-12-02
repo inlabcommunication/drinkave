@@ -1,4 +1,6 @@
-import { Send } from 'lucide-react';
+import { BellRing, Send } from 'lucide-react';
+import { messaggioPush, statoNotifiche } from '../lib/push';
+import { isIOS, isStandalone } from '../lib/install';
 import { useState } from 'react';
 import type { Backend } from '../lib/backend';
 
@@ -36,7 +38,8 @@ export default function NotificheAdmin({ b }: { b: Backend }) {
 
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <h2>Invia notifica</h2>
+      <AvvisiGestore b={b} />
+      <h2 style={{ marginTop: 10 }}>Invia notifica</h2>
       <p className="muted small">Arriva a tutti quelli che hanno attivato le notifiche nell’app.</p>
       <div className="card stack">
         <label className="field">
@@ -57,6 +60,43 @@ export default function NotificheAdmin({ b }: { b: Backend }) {
         {stato && <div className={`msg ${stato.ok ? 'ok' : 'err'}`}>{stato.testo}</div>}
         <button className="btn" onClick={invia} disabled={busy}><Send size={16} /> {busy ? 'Invio…' : 'Invia a tutti'}</button>
       </div>
+    </div>
+  );
+}
+
+/** Il gestore attiva su questo dispositivo gli avvisi delle nuove prenotazioni. */
+function AvvisiGestore({ b }: { b: Backend }) {
+  const [stato, setStato] = useState(statoNotifiche);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const iosDaInstallare = isIOS() && !isStandalone();
+  return (
+    <div className="card stack">
+      <div className="row"><BellRing size={20} color="var(--gold)" /><h3>Avvisi sul tuo telefono</h3></div>
+      <p className="muted small" style={{ margin: 0 }}>
+        Ricevi una notifica quando un cliente chiede un tavolo o prenota un evento. Attivala su ogni telefono che usi per gestire.
+      </p>
+      {iosDaInstallare ? (
+        <div className="msg info">Su iPhone prima salva l’app nella schermata Home (Condividi → Aggiungi alla schermata Home), aprila da lì ed entra in Gestione → Notifiche.</div>
+      ) : stato === 'attive' && !msg ? (
+        <div className="msg ok">Notifiche attive su questo dispositivo. Se non arrivano, premi di nuovo “Attiva”.</div>
+      ) : null}
+      {msg && <div className="msg info">{msg}</div>}
+      {!iosDaInstallare && (
+        <button
+          className="btn"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            const r = await b.attivaNotifiche();
+            setMsg(r === 'attivate' ? 'Fatto: riceverai gli avvisi delle nuove prenotazioni qui.' : messaggioPush[r]);
+            setStato(statoNotifiche());
+            setBusy(false);
+          }}
+        >
+          <BellRing size={16} /> {busy ? 'Attivazione…' : 'Attiva avvisi su questo dispositivo'}
+        </button>
+      )}
     </div>
   );
 }

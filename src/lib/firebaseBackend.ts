@@ -91,6 +91,21 @@ export function creaFirebaseBackend(): Backend {
     return { parola: d.parola, nota: d.nota, aggiornata: ms(d.aggiornata) };
   }
 
+  /** Chiamata a un'API del server; gli errori non bloccano l'app (le notifiche sono un extra). */
+  async function chiamaApi(percorso: string, corpo: unknown) {
+    try {
+      const u = auth.currentUser;
+      if (!u) return;
+      await fetch(percorso, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+        body: JSON.stringify(corpo),
+      });
+    } catch {
+      /* notifica non inviata: non è un errore per l'utente */
+    }
+  }
+
   return {
     demo: false,
 
@@ -222,7 +237,8 @@ export function creaFirebaseBackend(): Backend {
     },
     async prenotaTavolo(r) {
       const p = await cliente();
-      await setDoc(doc(db, 'prenotazioni', nuovoId()), {
+      const pid = nuovoId();
+      await setDoc(doc(db, 'prenotazioni', pid), {
         tipo: 'tavolo',
         uid: p.uid,
         nome: `${p.nome} ${p.cognome}`.trim(),
@@ -235,6 +251,7 @@ export function creaFirebaseBackend(): Backend {
         stato: 'richiesta',
         creata: serverTimestamp(),
       });
+      void chiamaApi('/api/avvisa', { prenotazioneId: pid });
     },
     async prenotaEvento(eventoId, persone, note) {
       const p = await cliente();
@@ -263,6 +280,7 @@ export function creaFirebaseBackend(): Backend {
           });
           tx.update(ref, { postiPrenotati: e.postiPrenotati + persone, ultimaPrenotazione: pid });
         });
+        void chiamaApi('/api/avvisa', { prenotazioneId: pid });
       } catch (e) {
         if (e instanceof ErroreUtente) throw e;
         console.error(e);
@@ -308,7 +326,12 @@ export function creaFirebaseBackend(): Backend {
         await navigator.serviceWorker.ready;
         const token = await getToken(getMessaging(app), { vapidKey, serviceWorkerRegistration: reg });
         if (!token) return 'errore';
-        await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp() });
+        try {
+          // con l'utente: serve per gli avvisi mirati (conferma tavolo, nuove richieste ai gestori)
+          await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp(), uid: auth.currentUser.uid });
+        } catch {
+          await setDoc(doc(db, 'pushTokens', token), { token, creato: serverTimestamp() });
+        }
         return 'attivate';
       } catch (e) {
         console.error(e);
@@ -457,10 +480,20 @@ export function creaFirebaseBackend(): Backend {
     },
     async setStatoPrenotazione(pr, stato) {
       await utenteAdmin();
+      const quando = new Date(pr.data).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const cosa = pr.tipo === 'evento' ? `“${pr.eventoTitolo}”` : `tavolo per ${pr.persone}`;
+      const avviso: Record<string, [string, string]> = {
+        confermata: ['Prenotazione confermata ✓', `Ti aspettiamo: ${cosa}, ${quando}. Ricorda la parola d’ordine.`],
+        rifiutata: ['Prenotazione non disponibile', `Ci dispiace, ${cosa} ${quando} non è disponibile. Scrivici per un’alternativa.`],
+        annullata: ['Prenotazione annullata', `La prenotazione (${cosa}, ${quando}) è stata annullata.`],
+      };
+      const avvisaCliente = () =>
+        avviso[stato] && chiamaApi('/api/notify', { titolo: avviso[stato][0], testo: avviso[stato][1], link: '/#/area', uids: [pr.uid] });
       const pref = doc(db, 'prenotazioni', pr.id);
       const liberaPosti = pr.tipo === 'evento' && pr.stato === 'confermata' && (stato === 'annullata' || stato === 'rifiutata');
       if (!liberaPosti) {
         await updateDoc(pref, { stato });
+        void avvisaCliente();
         return;
       }
       const eref = doc(db, 'eventi', pr.eventoId);
@@ -472,6 +505,7 @@ export function creaFirebaseBackend(): Backend {
           tx.update(eref, { postiPrenotati: Math.max(0, e.postiPrenotati - pr.persone) });
         }
       });
+      void avvisaCliente();
     },
     async inviaNotifica(titolo, testo, link) {
       const u = await utenteAdmin();
