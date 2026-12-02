@@ -64,12 +64,39 @@ export default function NotificheAdmin({ b }: { b: Backend }) {
   );
 }
 
+const CHIAVE_ATTIVI = 'drinkave.avvisiGestore';
+const leggiAttivi = () => {
+  try {
+    return localStorage.getItem(CHIAVE_ATTIVI) === '1' && statoNotifiche() === 'attive';
+  } catch {
+    return false;
+  }
+};
+
 /** Il gestore attiva su questo dispositivo gli avvisi delle nuove prenotazioni. */
 function AvvisiGestore({ b }: { b: Backend }) {
-  const [stato, setStato] = useState(statoNotifiche);
+  const [attivi, setAttivi] = useState(leggiAttivi);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const iosDaInstallare = isIOS() && !isStandalone();
+
+  async function attiva() {
+    setBusy(true);
+    setMsg(null);
+    const r = await b.attivaNotifiche();
+    if (r === 'attivate') {
+      try {
+        localStorage.setItem(CHIAVE_ATTIVI, '1');
+      } catch {
+        /* */
+      }
+      setAttivi(true);
+    } else {
+      setMsg(messaggioPush[r]);
+    }
+    setBusy(false);
+  }
+
   return (
     <div className="card stack">
       <div className="row"><BellRing size={20} color="var(--gold)" /><h3>Avvisi sul tuo telefono</h3></div>
@@ -78,25 +105,19 @@ function AvvisiGestore({ b }: { b: Backend }) {
       </p>
       {iosDaInstallare ? (
         <div className="msg info">Su iPhone prima salva l’app nella schermata Home (Condividi → Aggiungi alla schermata Home), aprila da lì ed entra in Gestione → Notifiche.</div>
-      ) : stato === 'attive' && !msg ? (
-        <div className="msg ok">Notifiche attive su questo dispositivo. Se non arrivano, premi di nuovo “Attiva”.</div>
-      ) : null}
-      {msg && <div className="msg info">{msg}</div>}
-      {!iosDaInstallare && (
-        <button
-          className="btn"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            const r = await b.attivaNotifiche();
-            setMsg(r === 'attivate' ? 'Fatto: riceverai gli avvisi delle nuove prenotazioni qui.' : messaggioPush[r]);
-            setStato(statoNotifiche());
-            setBusy(false);
-          }}
-        >
+      ) : attivi ? (
+        <>
+          <div className="msg ok">✓ Avvisi attivi su questo dispositivo.</div>
+          <button className="link-btn" style={{ textAlign: 'left' }} onClick={attiva} disabled={busy}>
+            {busy ? 'Un momento…' : 'Non arrivano più? Riattivali'}
+          </button>
+        </>
+      ) : (
+        <button className="btn" disabled={busy} onClick={attiva}>
           <BellRing size={16} /> {busy ? 'Attivazione…' : 'Attiva avvisi su questo dispositivo'}
         </button>
       )}
+      {msg && <div className="msg err">{msg}</div>}
     </div>
   );
 }
