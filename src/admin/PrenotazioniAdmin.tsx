@@ -72,6 +72,19 @@ function Lista({ b }: { b: Backend }) {
   }, [visibili]);
   const daConfermare = (data ?? []).filter((p) => p.stato === 'richiesta').length;
 
+  const chiuse = (data ?? []).filter((p) => p.stato === 'annullata' || p.stato === 'rifiutata');
+
+  async function elimina(ids: string[], domanda: string) {
+    if (!ids.length || !confirm(domanda)) return;
+    setBusy('elimina');
+    try {
+      await b.deletePrenotazioni(ids);
+    } finally {
+      setBusy(null);
+      ricarica();
+    }
+  }
+
   async function cambia(p: Prenotazione, stato: Prenotazione['stato']) {
     setBusy(p.id);
     try {
@@ -94,6 +107,16 @@ function Lista({ b }: { b: Backend }) {
         <span className="spacer" />
         <button className="btn sm" onClick={() => esporta(visibili)} disabled={!visibili.length}><Download size={14} /> Excel</button>
       </div>
+      {chiuse.length > 0 && (
+        <button
+          className="btn ghost sm"
+          style={{ alignSelf: 'flex-start' }}
+          disabled={busy === 'elimina'}
+          onClick={() => elimina(chiuse.map((p) => p.id), `Eliminare definitivamente ${chiuse.length} prenotazioni annullate o rifiutate?`)}
+        >
+          <Trash2 size={14} /> Elimina annullate e rifiutate ({chiuse.length})
+        </button>
+      )}
       {caricamento && <Loading />}
       {data && !visibili.length && <div className="empty">Nessuna prenotazione da oggi in poi.</div>}
       {perGiorno.map(([giorno, lista]) => (
@@ -126,6 +149,11 @@ function Lista({ b }: { b: Backend }) {
                     {p.stato === 'confermata' && (
                       <button className="btn ghost sm" disabled={busy === p.id} onClick={() => confirm('Annullare questa prenotazione?') && cambia(p, 'annullata')}>
                         <X size={14} /> Annulla
+                      </button>
+                    )}
+                    {(p.stato === 'annullata' || p.stato === 'rifiutata') && (
+                      <button className="btn ghost sm" disabled={busy === p.id} onClick={() => elimina([p.id], 'Eliminare definitivamente questa prenotazione?')}>
+                        <Trash2 size={14} /> Elimina
                       </button>
                     )}
                   </div>

@@ -307,6 +307,10 @@ export function creaDemoBackend(): Backend {
       richiediAdmin();
       return leggi<Prenotazione[]>('prenotazioni', []).filter((x) => x.data >= daData).sort((a, b) => a.data - b.data);
     },
+    async deletePrenotazioni(ids) {
+      richiediAdmin();
+      scrivi('prenotazioni', leggi<Prenotazione[]>('prenotazioni', []).filter((x) => !ids.includes(x.id)));
+    },
     async setStatoPrenotazione(pr, stato) {
       richiediAdmin();
       cambiaStato(pr, stato);
