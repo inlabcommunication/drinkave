@@ -131,6 +131,16 @@ function Accesso() {
       </div>
 
       <form className="card stack" onSubmit={invia} noValidate>
+        {modo === 'accedi' && (
+          <div className="chi-sei" role="radiogroup" aria-label="Chi sei">
+            <button type="button" role="radio" aria-checked={!gestore} onClick={() => { setGestore(false); setErrore(null); setF((x) => ({ ...x, telefono: '' })); }}>
+              Sono un cliente
+            </button>
+            <button type="button" role="radio" aria-checked={gestore} onClick={() => { setGestore(true); setErrore(null); setF((x) => ({ ...x, telefono: '' })); }}>
+              Sono un gestore
+            </button>
+          </div>
+        )}
         {modo === 'registrati' && (
           <div className="grid2">
             <label className="field">
@@ -179,15 +189,6 @@ function Accesso() {
         <button className="btn block" type="submit" disabled={busy}>
           {busy ? 'Un momento…' : modo === 'registrati' ? 'Crea il mio profilo' : gestore ? 'Entra in gestione' : 'Entra'}
         </button>
-        {modo === 'accedi' && (
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => { setGestore(!gestore); setErrore(null); setF((x) => ({ ...x, telefono: '' })); }}
-          >
-            {gestore ? '← Sono un cliente: accedi con il telefono' : 'Sei del locale? Accedi come gestore'}
-          </button>
-        )}
       </form>
     </div>
   );
