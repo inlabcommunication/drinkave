@@ -9,13 +9,31 @@ import { backend, ErroreUtente } from '../lib/backend';
 import { vai } from '../lib/router';
 import type { Profilo } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
-import { tornaA, useCliente } from '../lib/useCliente';
+import { tornaA, useAdmin, useCliente } from '../lib/useCliente';
 import { emailValida, euro, formatDataOra, telefonoValido } from '../lib/util';
 
 export default function AreaPage() {
   const cliente = useCliente();
+  const admin = useAdmin();
   if (cliente === undefined) return <div className="wrap page"><Loading testo="Apriamo la porta…" /></div>;
-  return cliente ? <AreaProfilo p={cliente} /> : <Accesso />;
+  if (cliente) return <AreaProfilo p={cliente} />;
+  if (admin) {
+    return (
+      <div className="wrap page stack">
+        <header className="center">
+          <div className="eyebrow">Sei entrato come gestore</div>
+          <h1>Gestione</h1>
+          <Deco />
+          <p className="muted">{admin.email}</p>
+        </header>
+        <a className="btn block" href="#/gestione">Apri la gestione</a>
+        <button className="btn ghost block" onClick={async () => (await backend()).adminLogout()}>
+          <LogOut size={14} /> Esci
+        </button>
+      </div>
+    );
+  }
+  return <Accesso />;
 }
 
 function messaggio(e: unknown) {
@@ -27,6 +45,7 @@ function messaggio(e: unknown) {
 
 function Accesso() {
   const [modo, setModo] = useState<'registrati' | 'accedi'>('registrati');
+  const [gestore, setGestore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   const [vedi, setVedi] = useState(false);
@@ -37,6 +56,21 @@ function Accesso() {
   async function invia(e: FormEvent) {
     e.preventDefault();
     setErrore(null);
+    // Gestore: si entra con email e password e si va in gestione.
+    if (modo === 'accedi' && (gestore || f.telefono.includes('@'))) {
+      if (!emailValida(f.telefono)) return setErrore('Inserisci l’email del gestore.');
+      if (!f.password) return setErrore('Inserisci la password.');
+      setBusy(true);
+      try {
+        await (await backend()).adminLogin(f.telefono.trim(), f.password);
+        vai('/gestione');
+      } catch (err) {
+        setErrore(messaggio(err));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (modo === 'registrati' && (!f.nome.trim() || !f.cognome.trim())) return setErrore('Nome e cognome sono obbligatori.');
     if (!telefonoValido(f.telefono)) return setErrore('Inserisci un numero di telefono valido.');
     if (modo === 'registrati') {
@@ -109,10 +143,17 @@ function Accesso() {
             </label>
           </div>
         )}
-        <label className="field">
-          <span>Telefono{modo === 'registrati' ? ' *' : ''}</span>
-          <input value={f.telefono} onChange={set('telefono')} type="tel" inputMode="tel" autoComplete="tel username" placeholder="333 123 4567" required />
-        </label>
+        {modo === 'accedi' && gestore ? (
+          <label className="field">
+            <span>Email del gestore</span>
+            <input value={f.telefono} onChange={set('telefono')} type="email" inputMode="email" autoComplete="username" required />
+          </label>
+        ) : (
+          <label className="field">
+            <span>Telefono{modo === 'registrati' ? ' *' : ''}</span>
+            <input value={f.telefono} onChange={set('telefono')} type="tel" inputMode="tel" autoComplete="tel username" placeholder="333 123 4567" required />
+          </label>
+        )}
         {modo === 'registrati' && (
           <label className="field">
             <span>Email (facoltativa)</span>
@@ -132,12 +173,21 @@ function Accesso() {
             </label>
           </>
         ) : (
-          <p className="muted small" style={{ margin: 0 }}>Password dimenticata? Chiedi al locale di reimpostarla.</p>
+          !gestore && <p className="muted small" style={{ margin: 0 }}>Password dimenticata? Chiedi al locale di reimpostarla.</p>
         )}
         {errore && <div className="msg err" role="alert">{errore}</div>}
         <button className="btn block" type="submit" disabled={busy}>
-          {busy ? 'Un momento…' : modo === 'registrati' ? 'Crea il mio profilo' : 'Entra'}
+          {busy ? 'Un momento…' : modo === 'registrati' ? 'Crea il mio profilo' : gestore ? 'Entra in gestione' : 'Entra'}
         </button>
+        {modo === 'accedi' && (
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => { setGestore(!gestore); setErrore(null); setF((x) => ({ ...x, telefono: '' })); }}
+          >
+            {gestore ? '← Sono un cliente: accedi con il telefono' : 'Sei del locale? Accedi come gestore'}
+          </button>
+        )}
       </form>
     </div>
   );

@@ -25,3 +25,20 @@ export function tornaA(): string | null {
   const t = q ? new URLSearchParams(q).get('torna') : null;
   return t && t.startsWith('/') && !t.startsWith('//') ? t : null;
 }
+
+/** Gestore loggato (email + password e documento in /admins): null se non lo è. */
+export function useAdmin(): { email: string } | null {
+  const [a, setA] = useState<{ email: string } | null>(null);
+  useEffect(() => {
+    let stop = () => {};
+    let vivo = true;
+    backend().then((b) => {
+      if (vivo) stop = b.onAdmin(setA);
+    });
+    return () => {
+      vivo = false;
+      stop();
+    };
+  }, []);
+  return a;
+}

@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Home as HomeIcon, UserRound, Wine } from 'lucide-react';
+import { BookOpen, CalendarDays, Home as HomeIcon, LayoutDashboard, UserRound, Wine } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Loading } from './components/Ui';
 import { DEMO } from './lib/config';
@@ -10,7 +10,7 @@ import AreaPage from './pages/Area';
 import BottigliePage from './pages/Bottiglie';
 import PrenotaPage from './pages/Prenota';
 import PodcastPage from './pages/Podcast';
-import { useCliente } from './lib/useCliente';
+import { useAdmin, useCliente } from './lib/useCliente';
 import Privacy from './pages/Privacy';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -27,6 +27,7 @@ export default function App() {
   const [sezione = '', sub] = useRoute();
   const admin = sezione === 'gestione';
   const cliente = useCliente();
+  const gestore = useAdmin();
   const attiva = sezione === 'parola' ? 'area' : sezione;
 
   let pagina;
@@ -50,9 +51,15 @@ export default function App() {
         <div className="wrap">
           <a className="brand" href="#/" aria-label="Drinkave, home"><img className="brand-logo" src="/logo-drinkave.webp" alt="Drinkave · Bere culturale" width="88" height="34" /></a>
           {!admin && (
-            <a className="area-btn" href="#/area" aria-label={cliente ? `La tua area, ${cliente.nome}` : 'Accedi o registrati'}>
-              <UserRound size={16} /> {cliente ? cliente.nome : 'Accedi'}
-            </a>
+            gestore && !cliente ? (
+              <a className="area-btn" href="#/gestione" aria-label="Apri la gestione">
+                <LayoutDashboard size={16} /> Gestione
+              </a>
+            ) : (
+              <a className="area-btn" href="#/area" aria-label={cliente ? `La tua area, ${cliente.nome}` : 'Accedi o registrati'}>
+                <UserRound size={16} /> {cliente ? cliente.nome : 'Accedi'}
+              </a>
+            )
           )}
         </div>
       </header>
