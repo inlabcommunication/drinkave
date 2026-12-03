@@ -30,7 +30,6 @@ body {
     radial-gradient(900px 700px at 100% 110%, rgba(15, 59, 58, .55) 0%, transparent 70%),
     radial-gradient(700px 600px at -10% 60%, rgba(15, 59, 58, .35) 0%, transparent 70%),
     var(--bg);
-  background-attachment: fixed;
   color: var(--cream);
   font-family: var(--sans);
   font-weight: 300;
@@ -39,8 +38,8 @@ body {
   min-height: 100vh;
 }
 /* grana leggera, effetto pellicola */
-body::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07;
+#root::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 100; opacity: .07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 a { color: var(--gold-2); }
@@ -74,8 +73,9 @@ h3 { font-size: 1.35rem; }
 .icon-btn:hover { border-color: var(--gold); }
 
 .bottomnav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-  background: rgba(7, 12, 12, .95); backdrop-filter: blur(10px);
+  /* agganciata al fondo dello schermo ma dentro la pagina: su iPhone resta sempre al suo posto */
+  position: sticky; bottom: 0; z-index: 20; margin-top: auto;
+  background: rgb(7, 12, 12);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -415,6 +415,9 @@ tr:last-child td { border-bottom: 0; }
 .credits strong { color: var(--cream); font-size: .78rem; font-weight: 600; }
 /* firma in fondo a ogni pagina: la pagina lascia meno spazio sotto, lo spazio per la barra lo tiene il piede */
 .page { padding-bottom: 24px; }
-.piede { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+.piede { padding-bottom: 20px; }
 .piede-admin { padding-bottom: 32px; }
+/* struttura: intestazione, contenuto, firma, barra (la barra sempre in fondo anche nelle pagine corte) */
+#root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; position: relative; }
+#root > main { flex: 1 0 auto; }
 .piede .credits { margin-top: 0; }
