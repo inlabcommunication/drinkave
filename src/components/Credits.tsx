@@ -2,7 +2,7 @@
 export function Credits() {
   return (
     <a className="credits" href="https://www.inlabcommunication.it" target="_blank" rel="noopener noreferrer">
-      <img src="/inlab.webp" alt="InLab Communication" width="56" height="56" loading="lazy" />
+      <img src="/inlab.webp" alt="InLab Communication" width="34" height="34" loading="lazy" />
       <span>
         <small>Web app creata da</small>
         <strong>InLab</strong>
