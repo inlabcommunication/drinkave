@@ -2,6 +2,8 @@
 
 Requisiti: Java, `npm i -g firebase-tools`, Playwright con Chromium, e nella cartella `test/` `npm i @firebase/rules-unit-testing firebase`.
 
+Prima di tutto copia le regole nella cartella dei test (l'emulatore le vuole lì): `cp firestore.rules test/`
+
 **Regole di sicurezza** (60 controlli):
 ```bash
 cd test && firebase emulators:exec --project demo-drinkave --only firestore "node regole.mjs ../firestore.rules"

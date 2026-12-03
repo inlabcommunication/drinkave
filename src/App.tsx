@@ -60,7 +60,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <div className="shell">
       {DEMO && <div className="demo-banner">Modalità demo · i dati restano solo in questo browser</div>}
       <Aggiornamento />
       <header className="topbar">
@@ -80,12 +80,14 @@ export default function App() {
         </div>
       </header>
 
-      <main>
-        <Suspense fallback={<div className="wrap page"><Loading /></div>}>{pagina}</Suspense>
-      </main>
-      <footer className={`wrap piede${admin ? ' piede-admin' : ''}`}>
-        <Credits />
-      </footer>
+      <div className="scroller" id="scroller">
+        <main>
+          <Suspense fallback={<div className="wrap page"><Loading /></div>}>{pagina}</Suspense>
+        </main>
+        <footer className={`wrap piede${admin ? ' piede-admin' : ''}`}>
+          <Credits />
+        </footer>
+      </div>
 
       {!admin && (
         <nav className="bottomnav" aria-label="Navigazione principale">
@@ -101,6 +103,6 @@ export default function App() {
           </ul>
         </nav>
       )}
-    </>
+    </div>
   );
 }

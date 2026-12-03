@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { scorriInCima } from './scroll';
 
 /** Router minimale basato sull'hash (#/menu, #/news/123, #/gestione/clienti…). */
 export function useRoute(): string[] {
@@ -7,7 +8,7 @@ export function useRoute(): string[] {
   useEffect(() => {
     const on = () => {
       setParti(leggi());
-      window.scrollTo(0, 0);
+      scorriInCima();
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);

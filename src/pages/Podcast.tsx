@@ -1,5 +1,6 @@
 import { Play } from 'lucide-react';
 import { useState } from 'react';
+import { scorriInCima } from '../lib/scroll';
 import { Deco, Errore, Loading } from '../components/Ui';
 import { backend } from '../lib/backend';
 import { useAsync } from '../lib/useAsync';
@@ -89,7 +90,7 @@ export default function PodcastPage() {
                   onClick={() => {
                     setScelto(p.id);
                     setAvviato(true);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    scorriInCima(true);
                   }}
                 >
                   <span className="thumb">

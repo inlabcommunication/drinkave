@@ -421,3 +421,13 @@ tr:last-child td { border-bottom: 0; }
 #root { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; position: relative; }
 #root > main { flex: 1 0 auto; }
 .piede .credits { margin-top: 0; }
+
+/* ---------- Struttura "app": barre ferme, scorre solo il contenuto ---------- */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#root { height: 100%; min-height: 0; display: block; }
+.shell { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+.shell > .demo-banner, .shell > .aggiornamento, .shell > .topbar { flex: none; position: relative; top: auto; }
+.scroller { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; display: flex; flex-direction: column; }
+.scroller > main { flex: 1 0 auto; }
+.shell > .bottomnav { flex: none; position: relative; bottom: auto; margin-top: 0; }
+.cat-nav { top: 0; }
