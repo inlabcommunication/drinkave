@@ -12,7 +12,7 @@ import AreaPage from './pages/Area';
 import BottigliePage from './pages/Bottiglie';
 import PrenotaPage from './pages/Prenota';
 import PodcastPage from './pages/Podcast';
-import { useAdmin, useCliente } from './lib/useCliente';
+import { useAdmin, useCiSonoBottiglie, useCliente } from './lib/useCliente';
 import Privacy from './pages/Privacy';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -30,6 +30,8 @@ export default function App() {
   const admin = sezione === 'gestione';
   const cliente = useCliente();
   const gestore = useAdmin();
+  const ciSonoBottiglie = useCiSonoBottiglie();
+  const voci = tabs.filter((t) => t.id !== 'bottiglie' || ciSonoBottiglie || sezione === 'bottiglie');
   const chi = cliente?.uid ?? gestore?.email ?? null;
 
   // Chi ha già permesso le notifiche viene ricollegato in automatico al proprio account a ogni apertura:
@@ -83,8 +85,8 @@ export default function App() {
 
       {!admin && (
         <nav className="bottomnav" aria-label="Navigazione principale">
-          <ul>
-            {tabs.map((t) => (
+          <ul style={{ gridTemplateColumns: `repeat(${voci.length}, 1fr)` }}>
+            {voci.map((t) => (
               <li key={t.id}>
                 <a href={`#/${t.id}`} className={t.key ? 'key' : undefined} aria-current={attiva === t.id ? 'page' : undefined}>
                   <t.icon size={21} strokeWidth={attiva === t.id ? 2.2 : 1.6} />

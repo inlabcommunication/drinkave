@@ -1,4 +1,4 @@
-import { CalendarDays, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
+import { BookOpen, CalendarDays, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
 import { NotificheCard } from '../components/NotificheButton';
 import { BottleViz } from '../components/BottleViz';
 import { InstallaApp } from '../components/InstallaApp';
@@ -7,11 +7,12 @@ import { dataEvento } from './Prenota';
 import { Ornament } from '../components/Ui';
 import { backend } from '../lib/backend';
 import { useAsync } from '../lib/useAsync';
-import { useCliente } from '../lib/useCliente';
+import { useCiSonoBottiglie, useCliente } from '../lib/useCliente';
 import { euro, formatData } from '../lib/util';
 
 export default function Home() {
   const cliente = useCliente();
+  const ciSonoBottiglie = useCiSonoBottiglie();
   const bottiglia = useAsync(async () => (await (await backend()).listBottiglie()).find((b) => b.stato === 'aperta') ?? null);
   const evento = useAsync(async () => (await (await backend()).listEventi())[0] ?? null);
   const news = useAsync(async () => (await (await backend()).listNews()).slice(0, 2));
@@ -33,8 +34,9 @@ export default function Home() {
           </div>
         </div>
 
-        <nav className="highlights" aria-label="Sezioni">
-          <a href="#/bottiglie"><span className="ring"><Wine size={22} /></span>Bottiglie</a>
+        <nav className="highlights" aria-label="Sezioni" style={{ gridTemplateColumns: `repeat(${ciSonoBottiglie ? 5 : 4}, 1fr)` }}>
+          <a href="#/menu"><span className="ring"><BookOpen size={22} /></span>Menu</a>
+          {ciSonoBottiglie && <a href="#/bottiglie"><span className="ring"><Wine size={22} /></span>Bottiglie</a>}
           <a href="#/prenota/eventi"><span className="ring"><PartyPopper size={22} /></span>Eventi</a>
           <a href="#/news"><span className="ring"><Newspaper size={22} /></span>News</a>
           <a href="#/podcast"><span className="ring"><Mic size={22} /></span>Podcast</a>

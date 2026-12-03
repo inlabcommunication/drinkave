@@ -42,3 +42,23 @@ export function useAdmin(): { email: string } | null {
   }, []);
   return a;
 }
+
+/** True se c'è almeno una bottiglia condivisa visibile e non ancora servita (null mentre controlla). */
+export function useCiSonoBottiglie(): boolean | null {
+  const [si, setSi] = useState<boolean | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    const controlla = () =>
+      backend()
+        .then((b) => b.listBottiglie())
+        .then((l) => vivo && setSi(l.some((x) => x.stato !== 'servita')))
+        .catch(() => vivo && setSi(false));
+    controlla();
+    const t = setInterval(controlla, 120_000);
+    return () => {
+      vivo = false;
+      clearInterval(t);
+    };
+  }, []);
+  return si;
+}
