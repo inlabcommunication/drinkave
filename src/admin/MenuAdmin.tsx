@@ -83,27 +83,36 @@ export default function MenuAdmin({ b }: { b: Backend }) {
       </div>
       {stato && <div className={`msg ${stato.ok ? 'ok' : 'err'}`}>{stato.testo}</div>}
 
-      <div className="card stack">
-        <div className="row">
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <strong>Carta “{cartaAffinita.titolo}”</strong>
-            <div className="muted small">Menu definitivo con prezzi e testi ({cartaAffinita.categorie.reduce((n, c) => n + c.voci.length, 0)} voci). Carica e premi “Salva modifiche”.</div>
+      {menu.edizione !== cartaAffinita.edizione || menu.categorie[0]?.voci[0]?.nome !== cartaAffinita.categorie[0].voci[0].nome ? (
+        <div className="card stack urgente">
+          <strong>Menu definitivo “{cartaAffinita.titolo}” pronto da pubblicare</strong>
+          <div className="muted small">
+            {cartaAffinita.edizione} · {cartaAffinita.categorie.reduce((n, c) => n + c.voci.length, 0)} voci con prezzi e testi. Sostituisce il menu che vedono ora i clienti.
           </div>
           <button
-            className="btn ghost sm"
-            onClick={() => {
-              const vuoto = menu.categorie.length === 0;
-              if (vuoto || confirm('Sostituire il menu attuale con la carta “Affinità clandestine”? (Le modifiche diventano visibili solo dopo “Salva”.)')) {
+            className="btn"
+            disabled={busy}
+            onClick={async () => {
+              if (!confirm('Pubblicare il menu definitivo? Sostituisce subito quello attuale.')) return;
+              setBusy(true);
+              try {
+                await b.saveMenu(structuredClone(cartaAffinita));
                 setMenu(structuredClone(cartaAffinita));
-                setModificato(true);
-                setStato({ ok: true, testo: 'Carta caricata: controlla e premi “Salva modifiche” per pubblicarla.' });
+                setModificato(false);
+                setStato({ ok: true, testo: 'Menu definitivo pubblicato: i clienti lo vedono già.' });
+              } catch {
+                setStato({ ok: false, testo: 'Pubblicazione non riuscita. Riprova.' });
+              } finally {
+                setBusy(false);
               }
             }}
           >
-            <FileDown size={14} /> Carica la carta
+            <FileDown size={16} /> {busy ? 'Pubblicazione…' : 'Pubblica il menu definitivo'}
           </button>
         </div>
-      </div>
+      ) : (
+        <div className="msg ok">✓ Il menu pubblicato è quello definitivo ({cartaAffinita.edizione}). Puoi modificarlo qui sotto.</div>
+      )}
 
       <div className="card stack">
         <label className="field">

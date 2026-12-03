@@ -1,4 +1,5 @@
 import { Errore, Loading } from '../components/Ui';
+import { cartaAffinita } from '../data/cartaAffinita';
 import type { Backend } from '../lib/backend';
 import { useAsync } from '../lib/useAsync';
 import { useAggiorna } from '../lib/useAggiorna';
@@ -25,6 +26,7 @@ export default function Dashboard({ b }: { b: Backend }) {
       news: news.length,
       podcast: podcast.length,
       voci: menu.categorie.reduce((n, c) => n + c.voci.length, 0),
+      menuDaAggiornare: menu.edizione !== cartaAffinita.edizione,
       daConfermare: prenotazioni.filter((p) => p.stato === 'richiesta').length,
       prossime: prenotazioni.filter((p) => p.stato === 'confermata').length,
       bottiglieAperte: bottiglie.filter((x) => x.stato === 'aperta').length,
@@ -43,7 +45,7 @@ export default function Dashboard({ b }: { b: Backend }) {
       <div className="muted small" style={{ marginTop: 6 }}>{label}</div>
     </a>
   );
-  const daFare = data.daConfermare + data.bottiglieComplete;
+  const daFare = data.daConfermare + data.bottiglieComplete + (data.menuDaAggiornare ? 1 : 0);
 
   return (
     <div className="stack">
@@ -56,6 +58,7 @@ export default function Dashboard({ b }: { b: Backend }) {
         <div className="grid2">
           {data.daConfermare > 0 && box(data.daConfermare, 'prenotazioni da confermare →', '#/gestione/prenotazioni', true)}
           {data.bottiglieComplete > 0 && box(data.bottiglieComplete, 'bottiglie complete da stappare →', '#/gestione/bottiglie', true)}
+          {data.menuDaAggiornare && box('Menu', 'pubblica il menu definitivo →', '#/gestione/menu', true)}
         </div>
       )}
 
