@@ -1,54 +1,83 @@
 import type { Menu } from '../lib/types';
 
-/** Carta "Affinità clandestine" (dal PDF del locale). I prezzi vanno inseriti dalla gestione. */
+/** Carta "Affinità clandestine" – Edizione invernale, Fascicolo n. 001 (menu definitivo rev16). */
 export const cartaAffinita: Menu = {
   titolo: 'Affinità clandestine',
   sottotitolo: 'Ingredienti familiari. Relazioni inaspettate.',
+  edizione: 'Edizione invernale · Fascicolo n. 001',
+  introduzione:
+    'Vi sono incontri di cui è prudente non parlare. Altri meritano di essere ripetuti.\n\n' +
+    'Nelle pagine che seguono troverete ingredienti di buona reputazione, sorpresi in compagnie del tutto inattese. ' +
+    'Delle loro intese riservate, la Direzione preferisce non fornire spiegazioni.\n\n' +
+    'A Voi il piacere di indagare. Quanto accade a questo tavolo resti fra complici.\n\n— La Direzione',
+  chiusura:
+    'Ogni buona complicità merita un secondo incontro.\n\n' +
+    'Per informazioni su ingredienti e allergeni, rivolgersi al personale di sala prima dell’ordinazione.',
   categorie: [
     {
       id: 'spiriti-sovversivi',
       nome: 'Spiriti sovversivi',
+      nota: 'Signature Cocktails',
       voci: [
-        { id: 'pane-di-contrabbando', nome: 'Pane di Contrabbando', tag: 'Milk Punch', prezzo: '', descrizione: 'Rum ambrato, infusione di pane tostato di Laterza, mandarino, miele millefiori, limone e chiarificazione al latte.' },
-        { id: 'l-alibi', nome: 'L’Alibi', tag: 'Highball', prezzo: '', descrizione: 'Gin, pompelmo rosa, cordiale alla salvia, soda e soluzione salina.' },
-        { id: 'relazioni-pericolose', nome: 'Relazioni Pericolose', tag: 'Negroni Twist', prezzo: '', descrizione: 'Gin, bitter rosso, vermouth rosso, infusione di fave di cacao e tintura di oliva nera.' },
-        { id: 'la-strana-coppia', nome: 'La Strana Coppia', tag: 'Sour', prezzo: '', descrizione: 'Bourbon, carota, limone, sciroppo al caffè, zenzero e foamer.' },
-        { id: 'spirito-libero', nome: 'Spirito Libero', tag: 'Martini Twist', prezzo: '', descrizione: 'Vodka con fat washing all’olio EVO di Laterza, vermouth dry, tintura di semi di finocchio e soluzione salina.' },
-        { id: 'tentazione', nome: 'Tentazione', tag: 'Low ABV', prezzo: '', descrizione: 'Vermouth bianco, cordiale di melagrana, pepe rosa, spumante brut e soda.' },
+        { id: 'fermento-eretico', nome: 'Fermento Eretico', tag: 'Milk Punch', prezzo: '11', descrizione: 'Rum ambrato, infusione di pane tostato di Laterza, mandarino, miele millefiori, limone e chiarificazione al latte.' },
+        { id: 'botanica-dissidente', nome: 'Botanica Dissidente', tag: 'Highball', prezzo: '10', descrizione: 'Gin, pompelmo rosa, cordiale alla salvia, soda e soluzione salina.' },
+        { id: 'anarchia-fondente', nome: 'Anarchia Fondente', tag: 'Negroni Twist', prezzo: '11', descrizione: 'Gin, bitter rosso, vermouth rosso, infusione di fave di cacao e tintura di oliva nera.' },
+        { id: 'radice-rivoluzionaria', nome: 'Radice Rivoluzionaria', tag: 'Sour', prezzo: '11', descrizione: 'Bourbon, carota, limone, sciroppo al caffè, zenzero e foamer.' },
+        { id: 'extra-vergine-poco-innocente', nome: 'Extra Vergine, Poco Innocente', tag: 'Martini Twist', prezzo: '11', descrizione: 'Vodka con fat washing all’olio extravergine di oliva di Laterza, vermouth dry, tintura di semi di finocchio e soluzione salina.' },
+        { id: 'sommossa-scarlatta', nome: 'Sommossa Scarlatta', tag: 'Low ABV', prezzo: '9', descrizione: 'Vermouth bianco, cordiale di melagrana, pepe rosa, spumante brut e soda.' },
       ],
     },
     {
       id: 'pane-e-misfatti',
       nome: 'Pane e misfatti',
-      nota: 'Quattro interpretazioni del pane di Laterza attraverso accostamenti inconsueti e ingredienti mediterranei.',
+      nota: 'Sandwich locali',
+      chiusura: 'Tutti i sandwich sono realizzati con pane di Laterza.',
       voci: [
-        { id: 'amaro-mediterraneo', nome: 'Amaro Mediterraneo', prezzo: '', descrizione: 'Cime di rapa, burrata, mandorle tostate e uvetta marinata nell’aceto.' },
-        { id: 'l-amante-segreto', nome: 'L’Amante Segreto', prezzo: '', descrizione: 'Prosciutto crudo, carciofini sott’olio, crema di pecorino alla camomilla e scorza di limone.' },
-        { id: 'patto-segreto', nome: 'Patto Segreto', prezzo: '', descrizione: 'Funghi cardoncelli, caciocavallo, crema di porro al cacao amaro e nocciole tostate.' },
-        { id: 'cattive-compagnie', nome: 'Cattive Compagnie', prezzo: '', descrizione: 'Stracciatella, acciughe sott’olio, pomodoro secco, crema di olive nere e scorza di bergamotto.' },
+        { id: 'oltraggio-al-pudore', nome: 'Oltraggio al Pudore', prezzo: '9', descrizione: 'Cime di rapa, burrata, mandorle tostate e uvetta marinata nell’aceto.' },
+        { id: 'flagranza-di-reato', nome: 'Flagranza di Reato', prezzo: '11', descrizione: 'Prosciutto crudo, carciofini sott’olio, crema di pecorino alla camomilla e scorza di limone.' },
+        { id: 'conflitto-d-interessi', nome: 'Conflitto d’Interessi', prezzo: '10', descrizione: 'Funghi cardoncelli, caciocavallo, crema di porro al cacao amaro e nocciole tostate.' },
+        { id: 'abuso-di-potere', nome: 'Abuso di Potere', prezzo: '10', descrizione: 'Stracciatella, acciughe sott’olio, pomodoro secco, crema di olive nere e scorza di bergamotto.' },
       ],
     },
     {
       id: 'concorso-di-colpa',
       nome: 'Concorso di colpa',
-      nota: 'L’aperitivo in otto assaggi. Tre intingoli e cinque tapas da condividere, accompagnati da pane di Laterza.',
+      nota: 'L’aperitivo in otto assaggi',
+      prezzo: '€ 18 a persona  |  € 25 con signature cocktail',
+      descrizione: 'Tre intingoli e cinque tapas accompagnati da pane di Laterza fresco, tostato e in chips croccanti.',
+      voci: [],
+    },
+    {
+      id: 'intingoli-proibiti',
+      nome: 'Intingoli proibiti',
+      nota: 'Concorso di Colpa · I tre intingoli',
+      prezzo: '€ 9  |  Tre intingoli con pane di Laterza',
       voci: [
-        { id: 'l-insospettabile', gruppo: 'Intingoli proibiti', nome: 'L’Insospettabile', prezzo: '', descrizione: 'Crema di cannellini, aglio arrostito, miele, limone e olio EVO.' },
-        { id: 'il-terzo-incomodo', gruppo: 'Intingoli proibiti', nome: 'Il Terzo Incomodo', prezzo: '', descrizione: 'Crema di fave, cicoria, scorza di bergamotto, peperoncino e olio EVO.' },
-        { id: 'il-forestiero', gruppo: 'Intingoli proibiti', nome: 'Il Forestiero', prezzo: '', descrizione: 'Muhammara di peperoni arrostiti, noci, melassa di melagrana, pane di Laterza, cumino, peperoncino e olio EVO.' },
-        { id: 'falso-ideologico', gruppo: 'Bocconi indiscreti', nome: 'Falso Ideologico', prezzo: '', descrizione: 'Mini babà salato, bagna al vermouth dry e limone, ricotta montata, acciuga e polvere di olive nere.' },
-        { id: 'intesa-segreta', gruppo: 'Bocconi indiscreti', nome: 'Intesa Segreta', prezzo: '', descrizione: 'Cuore di carciofo, crema di mandorle, acciuga, limone e olio EVO.' },
-        { id: 'l-intruso', gruppo: 'Bocconi indiscreti', nome: 'L’Intruso', prezzo: '', descrizione: 'Cavolfiore arrostito, glassa di arancia e senape, mandorle tostate.' },
-        { id: 'affari-d-oltremare', gruppo: 'Bocconi indiscreti', nome: 'Affari d’Oltremare', prezzo: '', descrizione: 'Stracciatella, acciuga del Cantabrico, arancia e chips di pane di Laterza.' },
-        { id: 'la-spagnola', gruppo: 'Bocconi indiscreti', nome: 'La Spagnola', prezzo: '', descrizione: 'Tortilla di patate e cipolla fondente, aioli e cipolla croccante.' },
+        { id: 'volutta', nome: 'Voluttà', prezzo: '', descrizione: 'Crema di cannellini, aglio arrostito, miele, limone e olio extravergine di oliva.' },
+        { id: 'bramosia', nome: 'Bramosia', prezzo: '', descrizione: 'Crema di fave, cicoria, scorza di bergamotto, peperoncino e olio extravergine di oliva.' },
+        { id: 'ingordigia', nome: 'Ingordigia', prezzo: '', descrizione: 'Muhammara di peperoni arrostiti, noci, melassa di melagrana, pane di Laterza, cumino, peperoncino e olio extravergine di oliva.' },
+      ],
+    },
+    {
+      id: 'bocconi-indiscreti',
+      nome: 'Bocconi indiscreti',
+      nota: 'Concorso di Colpa · I cinque assaggi',
+      prezzo: '€ 13  |  Cinque tapas',
+      voci: [
+        { id: 'perdizione', nome: 'Perdizione', prezzo: '', descrizione: 'Mini babà salato, bagna al vermouth dry e limone, ricotta montata, acciuga e polvere di olive nere.' },
+        { id: 'edonismo', nome: 'Edonismo', prezzo: '', descrizione: 'Cuore di carciofo, crema di mandorle, acciuga, limone e olio extravergine di oliva.' },
+        { id: 'libidine', nome: 'Libidine', prezzo: '', descrizione: 'Cavolfiore arrostito, glassa di arancia e senape, mandorle tostate.' },
+        { id: 'lussuria', nome: 'Lussuria', prezzo: '', descrizione: 'Stracciatella, acciuga del Cantabrico, arancia e chips di pane di Laterza.' },
+        { id: 'gola', nome: 'Gola', prezzo: '', descrizione: 'Tortilla di patate e cipolla fondente, aioli classica all’aglio e cipolla croccante.' },
       ],
     },
     {
       id: 'dolci-colpe',
       nome: 'Dolci colpe',
+      chiusura: 'La recidiva è ammessa.',
       voci: [
-        { id: 'peccato-veniale', nome: 'Peccato Veniale', prezzo: '', descrizione: 'Torrija di pane di Laterza aromatizzato all’arancia e cannella, superficie caramellata, crema alla vaniglia e fiocchi di sale.' },
-        { id: 'vizio-capitale', nome: 'Vizio Capitale', prezzo: '', descrizione: 'Cremoso al cioccolato fondente 70%, olio extravergine di oliva di Laterza, fiocchi di sale e chips croccanti di pane.' },
+        { id: 'peccato-veniale', nome: 'Peccato Veniale', prezzo: '6', descrizione: 'Torrija di pane di Laterza imbevuto nel latte aromatizzato all’arancia e cannella, superficie caramellata, crema alla vaniglia e fiocchi di sale.' },
+        { id: 'vizio-capitale', nome: 'Vizio Capitale', prezzo: '7', descrizione: 'Cremoso al cioccolato fondente 70%, olio extravergine di oliva di Laterza, fiocchi di sale e chips croccanti di pane.' },
       ],
     },
   ],

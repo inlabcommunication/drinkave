@@ -12,7 +12,15 @@ export default function MenuPage() {
         <h1>{data?.titolo || 'Menu'}</h1>
         <Deco />
         {data?.sottotitolo && <p className="tagline" style={{ marginTop: 8 }}>{data.sottotitolo}</p>}
+        {data?.edizione && <div className="eyebrow" style={{ marginTop: 10, letterSpacing: '.12em', fontSize: '.64rem' }}>{data.edizione}</div>}
       </header>
+
+      {data?.introduzione && (
+        <details className="card agli-ospiti" style={{ marginTop: 18 }}>
+          <summary>Agli Ospiti</summary>
+          <p>{data.introduzione}</p>
+        </details>
+      )}
 
       {caricamento && <Loading />}
       {errore && <Errore testo="Non riusciamo a caricare il menu." onRiprova={ricarica} />}
@@ -40,6 +48,9 @@ export default function MenuPage() {
         <section key={c.id} id={'cat-' + c.id} className="menu-cat">
           <h2>{c.nome}</h2>
           {c.nota && <p className="nota">{c.nota}</p>}
+          {c.prezzo && <p className="prezzo-sezione">{c.prezzo}</p>}
+          {c.descrizione && <p className="nota" style={{ fontSize: '1rem' }}>{c.descrizione}</p>}
+          {c.voci.length > 0 && (
           <div className="card" style={{ marginTop: 14, paddingTop: 4, paddingBottom: 4 }}>
             {c.voci.map((v, i) => (
               <div key={v.id}>
@@ -56,8 +67,12 @@ export default function MenuPage() {
               </div>
             ))}
           </div>
+          )}
+          {c.chiusura && <p className="chiusura-sezione">{c.chiusura}</p>}
         </section>
       ))}
+
+      {data?.chiusura && <div className="chiusura-menu">{data.chiusura}</div>}
     </div>
   );
 }

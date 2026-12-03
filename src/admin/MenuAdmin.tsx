@@ -54,6 +54,9 @@ export default function MenuAdmin({ b }: { b: Backend }) {
       const pulito: Menu = {
         titolo: menu.titolo?.trim() || '',
         sottotitolo: menu.sottotitolo?.trim() || '',
+        edizione: menu.edizione?.trim() || '',
+        introduzione: menu.introduzione?.trim() || '',
+        chiusura: menu.chiusura?.trim() || '',
         categorie: menu.categorie
           .filter((c) => c.nome.trim())
           .map((c) => ({ ...c, nome: c.nome.trim(), voci: c.voci.filter((v) => v.nome.trim()) })),
@@ -84,7 +87,7 @@ export default function MenuAdmin({ b }: { b: Backend }) {
         <div className="row">
           <div style={{ flex: 1, minWidth: 200 }}>
             <strong>Carta “{cartaAffinita.titolo}”</strong>
-            <div className="muted small">Carica tutte le voci della carta del locale ({cartaAffinita.categorie.reduce((n, c) => n + c.voci.length, 0)} voci). Poi aggiungi i prezzi e premi Salva.</div>
+            <div className="muted small">Menu definitivo con prezzi e testi ({cartaAffinita.categorie.reduce((n, c) => n + c.voci.length, 0)} voci). Carica e premi “Salva modifiche”.</div>
           </div>
           <button
             className="btn ghost sm"
@@ -93,7 +96,7 @@ export default function MenuAdmin({ b }: { b: Backend }) {
               if (vuoto || confirm('Sostituire il menu attuale con la carta “Affinità clandestine”? (Le modifiche diventano visibili solo dopo “Salva”.)')) {
                 setMenu(structuredClone(cartaAffinita));
                 setModificato(true);
-                setStato({ ok: true, testo: 'Carta caricata: controlla, aggiungi i prezzi e premi “Salva modifiche”.' });
+                setStato({ ok: true, testo: 'Carta caricata: controlla e premi “Salva modifiche” per pubblicarla.' });
               }
             }}
           >
@@ -110,6 +113,18 @@ export default function MenuAdmin({ b }: { b: Backend }) {
         <label className="field">
           <span>Sottotitolo (facoltativo)</span>
           <input value={menu.sottotitolo ?? ''} onChange={(e) => { setMenu({ ...menu, sottotitolo: e.target.value }); setModificato(true); }} />
+        </label>
+        <label className="field">
+          <span>Edizione (facoltativa)</span>
+          <input value={menu.edizione ?? ''} onChange={(e) => { setMenu({ ...menu, edizione: e.target.value }); setModificato(true); }} placeholder="Es. Edizione invernale · Fascicolo n. 001" />
+        </label>
+        <label className="field">
+          <span>Testo di benvenuto (facoltativo)</span>
+          <textarea value={menu.introduzione ?? ''} rows={5} onChange={(e) => { setMenu({ ...menu, introduzione: e.target.value }); setModificato(true); }} placeholder="Es. la lettera “Agli Ospiti”" />
+        </label>
+        <label className="field">
+          <span>Nota finale (facoltativa)</span>
+          <textarea value={menu.chiusura ?? ''} rows={3} onChange={(e) => { setMenu({ ...menu, chiusura: e.target.value }); setModificato(true); }} placeholder="Es. informazioni su allergeni" />
         </label>
       </div>
 
@@ -135,6 +150,20 @@ export default function MenuAdmin({ b }: { b: Backend }) {
           <label className="field">
             <span>Sottotitolo (facoltativo)</span>
             <input value={c.nota ?? ''} onChange={(e) => setCat(ci, { nota: e.target.value })} />
+          </label>
+          <div className="grid2">
+            <label className="field">
+              <span>Prezzo della sezione (facoltativo)</span>
+              <input value={c.prezzo ?? ''} onChange={(e) => setCat(ci, { prezzo: e.target.value })} placeholder="Es. € 18 a persona" />
+            </label>
+            <label className="field">
+              <span>Frase finale (facoltativa)</span>
+              <input value={c.chiusura ?? ''} onChange={(e) => setCat(ci, { chiusura: e.target.value })} placeholder="Es. La recidiva è ammessa." />
+            </label>
+          </div>
+          <label className="field">
+            <span>Descrizione della sezione (facoltativa)</span>
+            <input value={c.descrizione ?? ''} onChange={(e) => setCat(ci, { descrizione: e.target.value })} />
           </label>
 
           {c.voci.map((v, vi) => (

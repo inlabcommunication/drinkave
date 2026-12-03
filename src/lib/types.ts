@@ -11,7 +11,14 @@ export interface MenuItem {
 export interface MenuCategory {
   id: string;
   nome: string;
+  /** sottotitolo (es. “Signature Cocktails”) */
   nota?: string;
+  /** prezzo della sezione intera (es. “€ 18 a persona | € 25 con signature cocktail”) */
+  prezzo?: string;
+  /** breve testo introduttivo della sezione */
+  descrizione?: string;
+  /** frase in fondo alla sezione (es. “La recidiva è ammessa.”) */
+  chiusura?: string;
   voci: MenuItem[];
 }
 
@@ -19,6 +26,12 @@ export interface Menu {
   /** titolo della carta (es. “Affinità clandestine”) */
   titolo?: string;
   sottotitolo?: string;
+  /** es. “Edizione invernale · Fascicolo n. 001” */
+  edizione?: string;
+  /** testo di benvenuto (es. lettera “Agli Ospiti”) */
+  introduzione?: string;
+  /** nota finale (es. allergeni) */
+  chiusura?: string;
   categorie: MenuCategory[];
   aggiornato?: number;
 }
