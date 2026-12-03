@@ -1,6 +1,7 @@
 import { BookOpen, CalendarDays, Home as HomeIcon, LayoutDashboard, UserRound, Wine } from 'lucide-react';
 import { lazy, Suspense, useEffect } from 'react';
 import { backend } from './lib/backend';
+import { Aggiornamento } from './components/Aggiornamento';
 import { Loading } from './components/Ui';
 import { DEMO } from './lib/config';
 import { useRoute } from './lib/router';
@@ -58,6 +59,7 @@ export default function App() {
   return (
     <>
       {DEMO && <div className="demo-banner">Modalità demo · i dati restano solo in questo browser</div>}
+      <Aggiornamento />
       <header className="topbar">
         <div className="wrap">
           <a className="brand" href="#/" aria-label="Drinkave, home"><img className="brand-logo" src="/logo-drinkave.webp" alt="Drinkave · Bere culturale" width="88" height="34" /></a>

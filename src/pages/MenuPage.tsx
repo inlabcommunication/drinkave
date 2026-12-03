@@ -61,8 +61,13 @@ export default function MenuPage() {
                   <span className="dots" />
                   {v.prezzo && <span className="prezzo">€ {v.prezzo}</span>}
                 </div>
-                {v.descrizione && <p>{v.descrizione}</p>}
-                {v.tag && <span className="tag">{v.tag}</span>}
+                {(v.tag || v.descrizione) && (
+                  <p>
+                    {v.tag && <em className="stile">{v.tag}</em>}
+                    {v.tag && v.descrizione && ' – '}
+                    {v.descrizione}
+                  </p>
+                )}
               </article>
               </div>
             ))}

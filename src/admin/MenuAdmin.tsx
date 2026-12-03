@@ -184,7 +184,7 @@ export default function MenuAdmin({ b }: { b: Backend }) {
               </label>
               <div className="row">
                 <label className="field" style={{ flex: 1, minWidth: 140 }}>
-                  <span>Etichetta (facoltativa)</span>
+                  <span>Stile (facoltativo, es. Sour)</span>
                   <input value={v.tag ?? ''} onChange={(e) => setVoce(ci, vi, { tag: e.target.value })} placeholder="Es. Sour, Analcolico" />
                 </label>
                 <label className="field" style={{ flex: 1, minWidth: 140 }}>
