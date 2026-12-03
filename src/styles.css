@@ -413,3 +413,8 @@ tr:last-child td { border-bottom: 0; }
 .credits span { display: flex; flex-direction: column; line-height: 1.2; }
 .credits small { font-size: .62rem; }
 .credits strong { color: var(--cream); font-size: .78rem; font-weight: 600; }
+/* firma in fondo a ogni pagina: la pagina lascia meno spazio sotto, lo spazio per la barra lo tiene il piede */
+.page { padding-bottom: 24px; }
+.piede { padding-bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom)); }
+.piede-admin { padding-bottom: 32px; }
+.piede .credits { margin-top: 0; }

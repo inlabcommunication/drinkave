@@ -1,7 +1,6 @@
 import { BookOpen, CalendarDays, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
 import { NotificheCard } from '../components/NotificheButton';
 import { BottleViz } from '../components/BottleViz';
-import { Credits } from '../components/Credits';
 import { InstallaApp } from '../components/InstallaApp';
 import { GiornoBox } from '../components/MiePrenotazioni';
 import { dataEvento } from './Prenota';
@@ -110,7 +109,6 @@ export default function Home() {
           <span className="muted small">Seguici su Instagram · prenotazioni in DM</span>
         </span>
       </a>
-      <Credits />
     </div>
   );
 }

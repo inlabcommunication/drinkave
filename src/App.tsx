@@ -2,6 +2,7 @@ import { BookOpen, CalendarDays, Home as HomeIcon, LayoutDashboard, UserRound, W
 import { lazy, Suspense, useEffect } from 'react';
 import { backend } from './lib/backend';
 import { Aggiornamento } from './components/Aggiornamento';
+import { Credits } from './components/Credits';
 import { Loading } from './components/Ui';
 import { DEMO } from './lib/config';
 import { useRoute } from './lib/router';
@@ -82,6 +83,9 @@ export default function App() {
       <main>
         <Suspense fallback={<div className="wrap page"><Loading /></div>}>{pagina}</Suspense>
       </main>
+      <footer className={`wrap piede${admin ? ' piede-admin' : ''}`}>
+        <Credits />
+      </footer>
 
       {!admin && (
         <nav className="bottomnav" aria-label="Navigazione principale">
