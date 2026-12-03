@@ -408,3 +408,8 @@ tr:last-child td { border-bottom: 0; }
 .aggiornamento { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
   padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top)); background: var(--teal); color: var(--cream); font-size: .85rem; }
 .voce .stile { font-style: normal; color: var(--gold-2); font-weight: 400; }
+.credits { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 34px auto 0; padding-top: 22px; border-top: 1px solid var(--line); text-decoration: none; color: var(--muted); }
+.credits img { width: 56px; height: 56px; border-radius: 12px; border: 1px solid var(--line); flex: none; }
+.credits span { display: flex; flex-direction: column; line-height: 1.25; }
+.credits small { font-size: .72rem; }
+.credits strong { color: var(--cream); font-size: .95rem; font-weight: 600; }
