@@ -31,7 +31,7 @@ import type { Backend } from './backend';
 import { ErroreUtente } from './backend';
 import { firebaseConfig, vapidKey } from './config';
 import { diagnosticaPush } from './diag';
-import type { Bottiglia, Cliente, Evento, Menu, NewsItem, Parola, PodcastEpisode, Prenotazione, Profilo, Quota } from './types';
+import type { Bottiglia, Cliente, Evento, Menu, NewsItem, Parola, Playlist, PodcastEpisode, Prenotazione, Profilo, Quota } from './types';
 import { emailDaTelefono, normalizzaTelefono, uid as nuovoId } from './util';
 
 const ms = (v: unknown): number =>
@@ -125,6 +125,11 @@ export function creaFirebaseBackend(): Backend {
       const q = tutte ? collection(db, 'news') : query(collection(db, 'news'), where('pubblicata', '==', true));
       const s = await getDocs(q);
       return s.docs.map((d) => ({ ...(d.data() as NewsItem), id: d.id })).sort((a, b) => b.data - a.data);
+    },
+    async listPlaylist(tutte = false) {
+      const s = await getDoc(doc(db, 'contenuti', 'playlist'));
+      const voci = (s.exists() ? (s.data().voci as Playlist[]) : []) ?? [];
+      return tutte ? voci : voci.filter((p) => p.pubblicata);
     },
     async listPodcast(tutti = false) {
       const q = tutti ? collection(db, 'podcast') : query(collection(db, 'podcast'), where('pubblicato', '==', true));
@@ -415,6 +420,10 @@ export function creaFirebaseBackend(): Backend {
       await utenteAdmin();
       // JSON: toglie i campi vuoti (undefined) che Firestore non accetta
       await setDoc(doc(db, 'contenuti', 'menu'), JSON.parse(JSON.stringify({ ...m, aggiornato: Date.now() })));
+    },
+    async savePlaylist(lista) {
+      await utenteAdmin();
+      await setDoc(doc(db, 'contenuti', 'playlist'), JSON.parse(JSON.stringify({ voci: lista, aggiornato: Date.now() })));
     },
     async saveNews(n) {
       await utenteAdmin();

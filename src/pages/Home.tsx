@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
+import { BookOpen, CalendarDays, ListMusic, Instagram, KeyRound, Mic, Newspaper, PartyPopper, Wine } from 'lucide-react';
 import { NotificheCard } from '../components/NotificheButton';
 import { BottleViz } from '../components/BottleViz';
 import { InstallaApp } from '../components/InstallaApp';
@@ -34,11 +34,12 @@ export default function Home() {
           </div>
         </div>
 
-        <nav className="highlights" aria-label="Sezioni" style={{ gridTemplateColumns: `repeat(${ciSonoBottiglie ? 5 : 4}, 1fr)` }}>
+        <nav className="highlights" aria-label="Sezioni" style={{ gridTemplateColumns: `repeat(${ciSonoBottiglie ? 6 : 5}, 1fr)` }}>
           <a href="#/menu"><span className="ring"><BookOpen size={22} /></span>Menu</a>
           {ciSonoBottiglie && <a href="#/bottiglie"><span className="ring"><Wine size={22} /></span>Bottiglie</a>}
           <a href="#/prenota/eventi"><span className="ring"><PartyPopper size={22} /></span>Eventi</a>
           <a href="#/news"><span className="ring"><Newspaper size={22} /></span>News</a>
+          <a href="#/playlist"><span className="ring"><ListMusic size={22} /></span>Playlist</a>
           <a href="#/podcast"><span className="ring"><Mic size={22} /></span>Podcast</a>
         </nav>
       </section>

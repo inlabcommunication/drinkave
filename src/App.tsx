@@ -13,6 +13,7 @@ import AreaPage from './pages/Area';
 import BottigliePage from './pages/Bottiglie';
 import PrenotaPage from './pages/Prenota';
 import PodcastPage from './pages/Podcast';
+import PlaylistPage from './pages/PlaylistPage';
 import { useAdmin, useCiSonoBottiglie, useCliente } from './lib/useCliente';
 import Privacy from './pages/Privacy';
 
@@ -53,6 +54,7 @@ export default function App() {
     case 'bottiglie': pagina = <BottigliePage id={sub} />; break;
     case 'prenota': pagina = <PrenotaPage sezione={sub} />; break;
     case 'news': pagina = <NewsPage id={sub} />; break;
+    case 'playlist': pagina = <PlaylistPage />; break;
     case 'podcast': pagina = <PodcastPage />; break;
     case 'privacy': pagina = <Privacy />; break;
     case 'gestione': pagina = <AdminApp sezione={sub ?? ''} />; break;

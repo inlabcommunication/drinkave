@@ -1,7 +1,7 @@
 import type { Backend } from './backend';
 import { ErroreUtente } from './backend';
 import { bottiglieIniziali, eventiIniziali, menuIniziale, newsIniziali, parolaIniziale, podcastIniziali } from './demoData';
-import type { Bottiglia, Cliente, Evento, Menu, NewsItem, Parola, PodcastEpisode, Prenotazione, Profilo, Quota } from './types';
+import type { Bottiglia, Cliente, Evento, Menu, NewsItem, Parola, Playlist, PodcastEpisode, Prenotazione, Profilo, Quota } from './types';
 import { normalizzaTelefono, uid } from './util';
 
 const K = 'drinkave.demo.';
@@ -65,6 +65,13 @@ export function creaDemoBackend(): Backend {
       await attesa();
       const n = leggi<NewsItem[]>('news', newsIniziali);
       return n.filter((x) => tutte || x.pubblicata).sort((a, b) => b.data - a.data);
+    },
+    async listPlaylist(tutte = false) {
+      await attesa();
+      const v = leggi<Playlist[]>('playlist', [
+        { id: 'pl1', titolo: 'Notte da speakeasy', descrizione: 'Jazz e swing per accompagnare il primo calice.', url: 'https://open.spotify.com/playlist/37i9dQZF1DXbITWG1ZJKYt', pubblicata: true },
+      ]);
+      return tutte ? v : v.filter((p) => p.pubblicata);
     },
     async listPodcast(tutti = false) {
       await attesa();
@@ -234,6 +241,10 @@ export function creaDemoBackend(): Backend {
     async saveMenu(m) {
       richiediAdmin();
       scrivi('menu', { ...m, aggiornato: Date.now() });
+    },
+    async savePlaylist(lista) {
+      richiediAdmin();
+      scrivi('playlist', lista);
     },
     async saveNews(n) {
       richiediAdmin();

@@ -431,3 +431,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .scroller > main { flex: 1 0 auto; }
 .shell > .bottomnav { flex: none; position: relative; bottom: auto; margin-top: 0; }
 .cat-nav { top: 0; }
+/* cerchi: stanno su una riga anche quando sono 6 */
+.highlights { max-width: 520px; gap: 2px; }
+.highlights span.ring { width: min(54px, 13.5vw) !important; height: min(54px, 13.5vw) !important; }
+.highlights span.ring svg { width: min(22px, 5.6vw); height: min(22px, 5.6vw); }
+.highlights a { font-size: min(.66rem, 2.7vw); letter-spacing: .02em; min-width: 0; }
+.playlist .lettore { width: 100%; border: 0; border-radius: 12px; background: #000; }

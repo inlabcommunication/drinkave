@@ -166,3 +166,12 @@ export interface RichiestaTavolo {
   persone: number;
   note: string;
 }
+
+/** Playlist musicale (Spotify, Apple Music, YouTube o altro link). */
+export interface Playlist {
+  id: string;
+  titolo: string;
+  descrizione: string;
+  url: string;
+  pubblicata: boolean;
+}

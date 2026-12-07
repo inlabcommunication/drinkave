@@ -7,6 +7,7 @@ import type {
   NewsItem,
   Parola,
   PodcastEpisode,
+  Playlist,
   Prenotazione,
   Profilo,
   PushResult,
@@ -23,6 +24,7 @@ export interface Backend {
   getMenu(): Promise<Menu>;
   listNews(tutte?: boolean): Promise<NewsItem[]>;
   listPodcast(tutti?: boolean): Promise<PodcastEpisode[]>;
+  listPlaylist(tutte?: boolean): Promise<Playlist[]>;
   // Account cliente (telefono + password) e area personale
   registra(r: Registrazione): Promise<void>;
   login(telefono: string, password: string): Promise<void>;
@@ -48,6 +50,7 @@ export interface Backend {
   adminLogout(): Promise<void>;
   onAdmin(cb: (admin: { email: string } | null) => void): () => void;
   saveMenu(m: Menu): Promise<void>;
+  savePlaylist(lista: Playlist[]): Promise<void>;
   saveNews(n: NewsItem): Promise<void>;
   deleteNews(id: string): Promise<void>;
   savePodcast(p: PodcastEpisode): Promise<void>;
