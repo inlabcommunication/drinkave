@@ -174,4 +174,10 @@ export interface Playlist {
   descrizione: string;
   url: string;
   pubblicata: boolean;
+  /** uscita programmata (millisecondi): prima di questo momento non è visibile ai clienti */
+  uscita?: number;
+  /** inviare una notifica a tutti quando esce */
+  notifica?: boolean;
+  /** notifica già inviata (lo segna il server) */
+  notificata?: boolean;
 }

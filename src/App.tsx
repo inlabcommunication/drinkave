@@ -36,6 +36,19 @@ export default function App() {
   const voci = tabs.filter((t) => t.id !== 'bottiglie' || ciSonoBottiglie || sezione === 'bottiglie');
   const chi = cliente?.uid ?? gestore?.email ?? null;
 
+  // Uscite programmate: chi apre l'app fa partire le notifiche già scadute (oltre al controllo automatico ogni 10 minuti).
+  useEffect(() => {
+    if (DEMO) return;
+    try {
+      const ultimo = Number(localStorage.getItem('drinkave.uscite') || 0);
+      if (Date.now() - ultimo < 5 * 60_000) return;
+      localStorage.setItem('drinkave.uscite', String(Date.now()));
+    } catch {
+      /* */
+    }
+    backend().then((b) => b.controllaUscite()).catch(() => undefined);
+  }, []);
+
   // Chi ha già permesso le notifiche viene ricollegato in automatico al proprio account a ogni apertura:
   // così gli avvisi mirati (conferma tavolo, nuove richieste) arrivano sempre al telefono giusto.
   useEffect(() => {

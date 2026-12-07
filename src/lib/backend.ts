@@ -51,6 +51,8 @@ export interface Backend {
   onAdmin(cb: (admin: { email: string } | null) => void): () => void;
   saveMenu(m: Menu): Promise<void>;
   savePlaylist(lista: Playlist[]): Promise<void>;
+  /** Chiede al server di inviare le notifiche delle uscite programmate già scadute. */
+  controllaUscite(): Promise<void>;
   saveNews(n: NewsItem): Promise<void>;
   deleteNews(id: string): Promise<void>;
   savePodcast(p: PodcastEpisode): Promise<void>;

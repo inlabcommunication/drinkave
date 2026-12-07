@@ -71,7 +71,7 @@ export function creaDemoBackend(): Backend {
       const v = leggi<Playlist[]>('playlist', [
         { id: 'pl1', titolo: 'Notte da speakeasy', descrizione: 'Jazz e swing per accompagnare il primo calice.', url: 'https://open.spotify.com/playlist/37i9dQZF1DXbITWG1ZJKYt', pubblicata: true },
       ]);
-      return tutte ? v : v.filter((p) => p.pubblicata);
+      return tutte ? v : v.filter((p) => p.pubblicata && (!p.uscita || p.uscita <= Date.now()));
     },
     async listPodcast(tutti = false) {
       await attesa();
@@ -246,6 +246,7 @@ export function creaDemoBackend(): Backend {
       richiediAdmin();
       scrivi('playlist', lista);
     },
+    async controllaUscite() {},
     async saveNews(n) {
       richiediAdmin();
       const lista = leggi<NewsItem[]>('news', newsIniziali).filter((x) => x.id !== n.id);

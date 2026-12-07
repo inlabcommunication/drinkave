@@ -129,7 +129,7 @@ export function creaFirebaseBackend(): Backend {
     async listPlaylist(tutte = false) {
       const s = await getDoc(doc(db, 'contenuti', 'playlist'));
       const voci = (s.exists() ? (s.data().voci as Playlist[]) : []) ?? [];
-      return tutte ? voci : voci.filter((p) => p.pubblicata);
+      return tutte ? voci : voci.filter((p) => p.pubblicata && (!p.uscita || p.uscita <= Date.now()));
     },
     async listPodcast(tutti = false) {
       const q = tutti ? collection(db, 'podcast') : query(collection(db, 'podcast'), where('pubblicato', '==', true));
@@ -423,7 +423,15 @@ export function creaFirebaseBackend(): Backend {
     },
     async savePlaylist(lista) {
       await utenteAdmin();
-      await setDoc(doc(db, 'contenuti', 'playlist'), JSON.parse(JSON.stringify({ voci: lista, aggiornato: Date.now() })));
+      // non perdere il segno "notifica già inviata" messo dal server nel frattempo (eviterebbe doppie notifiche)
+      const attuale = await getDoc(doc(db, 'contenuti', 'playlist'));
+      const giaInviate = new Set(((attuale.data()?.voci as Playlist[]) ?? []).filter((v) => v.notificata).map((v) => v.id));
+      const voci = lista.map((v) => ({ ...v, notificata: v.notificata || giaInviate.has(v.id) }));
+      await setDoc(doc(db, 'contenuti', 'playlist'), JSON.parse(JSON.stringify({ voci, aggiornato: Date.now() })));
+      void fetch('/api/programmati', { method: 'POST' }).catch(() => undefined);
+    },
+    async controllaUscite() {
+      await fetch('/api/programmati', { method: 'POST' }).catch(() => undefined);
     },
     async saveNews(n) {
       await utenteAdmin();

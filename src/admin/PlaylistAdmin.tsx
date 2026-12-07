@@ -5,7 +5,9 @@ import type { Backend } from '../lib/backend';
 import { embed, linkValido, nomeServizio, servizio } from '../lib/playlist';
 import type { Playlist } from '../lib/types';
 import { useAsync } from '../lib/useAsync';
-import { uid } from '../lib/util';
+import { formatDataOra, uid } from '../lib/util';
+
+const toLocal = (ms: number) => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 export default function PlaylistAdmin({ b }: { b: Backend }) {
   const { data } = useAsync(() => b.listPlaylist(true));
@@ -63,7 +65,8 @@ export default function PlaylistAdmin({ b }: { b: Backend }) {
       </div>
       <p className="muted small">
         Incolla il link di una playlist di <strong>Spotify</strong>, <strong>Apple Music</strong> o <strong>YouTube</strong>: nell’app si ascolta direttamente.
-        Su Spotify: apri la playlist → ⋯ → Condividi → Copia link.
+        Su Spotify: apri la playlist → ⋯ → Condividi → Copia link. Puoi anche programmarne l’uscita: comparirà da sola all’ora scelta e, se vuoi,
+        partirà una notifica a tutti (entro una decina di minuti).
       </p>
       {stato && <div className={`msg ${stato.ok ? 'ok' : 'err'}`}>{stato.testo}</div>}
       {lista.length === 0 && <div className="empty">Nessuna playlist. Aggiungine una.</div>}
@@ -90,6 +93,28 @@ export default function PlaylistAdmin({ b }: { b: Backend }) {
               <span>Descrizione (facoltativa)</span>
               <input value={p.descrizione} onChange={(e) => set(i, { descrizione: e.target.value })} maxLength={200} />
             </label>
+            <label className="field">
+              <span>Uscita programmata (facoltativa)</span>
+              <input
+                type="datetime-local"
+                value={p.uscita ? toLocal(p.uscita) : ''}
+                onChange={(e) => set(i, { uscita: e.target.value ? new Date(e.target.value).getTime() : undefined })}
+              />
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={!!p.notifica} disabled={p.notificata} onChange={(e) => set(i, { notifica: e.target.checked })} />
+              <span>{p.notificata ? 'Notifica già inviata ✓' : 'Invia una notifica a tutti quando esce'}</span>
+            </label>
+            <div className="row" style={{ gap: 6 }}>
+              {!p.pubblicata ? (
+                <span className="badge">Nascosta</span>
+              ) : p.uscita && p.uscita > Date.now() ? (
+                <span className="badge warn">Programmata: esce {formatDataOra(p.uscita)}</span>
+              ) : (
+                <span className="badge on">Visibile ai clienti</span>
+              )}
+              {p.notifica && !p.notificata && <span className="badge">🔔 notifica {p.uscita && p.uscita > Date.now() ? 'all’uscita' : 'al salvataggio'}</span>}
+            </div>
             <div className="row">
               <label className="check" style={{ flex: 1 }}>
                 <input type="checkbox" checked={p.pubblicata} onChange={(e) => set(i, { pubblicata: e.target.checked })} />
