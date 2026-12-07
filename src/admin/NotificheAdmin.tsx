@@ -7,10 +7,14 @@ import type { Backend } from '../lib/backend';
 
 const destinazioni = [
   { v: '/#/', l: 'Home' },
-  { v: '/#/parola', l: 'Parola segreta' },
   { v: '/#/menu', l: 'Menu' },
+  { v: '/#/prenota', l: 'Prenota un tavolo' },
+  { v: '/#/prenota/eventi', l: 'Eventi' },
+  { v: '/#/bottiglie', l: 'Bottiglia condivisa' },
   { v: '/#/news', l: 'News' },
+  { v: '/#/playlist', l: 'Playlist' },
   { v: '/#/podcast', l: 'Podcast' },
+  { v: '/#/area', l: 'Profilo (parola d’ordine)' },
 ];
 
 export default function NotificheAdmin({ b }: { b: Backend }) {
