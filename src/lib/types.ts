@@ -192,4 +192,6 @@ export interface PrenotazioneManuale {
   persone?: number;
   note?: string;
   eventoId?: string;
+  /** cliente registrato scelto dai suggerimenti */
+  clienteId?: string;
 }

@@ -29,9 +29,17 @@ export default async function handler(req: Req, res: Res) {
   if (!/^\+?\d{6,15}$/.test(telefono.replace(/[\s.-]/g, ''))) return res.status(400).json({ errore: 'Inserisci un numero di telefono valido.' });
   if (!eventoId && !(data > 0)) return res.status(400).json({ errore: 'Data e ora sono obbligatorie.' });
 
+  // Cliente registrato scelto dai suggerimenti: la prenotazione compare nel suo profilo.
+  let clienteUid = '';
+  const clienteId = testo(b.clienteId, 128);
+  if (clienteId && /^[A-Za-z0-9]+$/.test(clienteId)) {
+    const c = await db.doc(`clienti/${clienteId}`).get();
+    if (c.exists && String(c.data()?.telefono ?? '').replace(/\D/g, '').endsWith(telefono.replace(/\D/g, '').slice(-9))) clienteUid = clienteId;
+  }
+
   const id = nuovoId();
   const base = {
-    uid: '',
+    uid: clienteUid,
     nome,
     telefono: telefono.replace(/[\s.-]/g, ''),
     persone,

@@ -340,7 +340,7 @@ export function creaDemoBackend(): Backend {
         data = e.data;
         eventoTitolo = e.titolo;
       }
-      const pr: Prenotazione = { id: uid(), tipo, uid: '', nome: m.nome, telefono: m.telefono, data, persone: m.persone ?? 1, note: m.note ?? '', eventoId: m.eventoId ?? '', eventoTitolo, stato: 'confermata', creata: Date.now(), manuale: true };
+      const pr: Prenotazione = { id: uid(), tipo, uid: m.clienteId ?? '', nome: m.nome, telefono: m.telefono, data, persone: m.persone ?? 1, note: m.note ?? '', eventoId: m.eventoId ?? '', eventoTitolo, stato: 'confermata', creata: Date.now(), manuale: true };
       scrivi('prenotazioni', [...leggi<Prenotazione[]>('prenotazioni', []), pr]);
     },
     async archiviaPrenotazioni(ids) {

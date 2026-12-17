@@ -1,8 +1,8 @@
-import { Archive, Check, Plus, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Archive, Check, Plus, UserCheck, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { etichettaStato, GiornoBox } from '../components/MiePrenotazioni';
 import { ErroreUtente, type Backend } from '../lib/backend';
-import type { Evento, Prenotazione } from '../lib/types';
+import type { Cliente, Evento, Prenotazione } from '../lib/types';
 import { normalizzaTelefono, telefonoValido } from '../lib/util';
 
 export async function esporta(lista: Prenotazione[], nomeFile = 'prenotazioni') {
@@ -102,7 +102,38 @@ export function FormManuale({ b, evento, onFatto }: { b: Backend; evento?: Event
   const [f, setF] = useState({ nome: '', telefono: '', giorno: oggiIso(), ora: '21:00', persone: '', note: '' });
   const [errore, setErrore] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const [clienti, setClienti] = useState<Cliente[]>([]);
+  const [scelto, setScelto] = useState<Cliente | null>(null);
+  const [campoAttivo, setCampoAttivo] = useState<'nome' | 'telefono' | null>(null);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => {
+    setF((x) => ({ ...x, [k]: e.target.value }));
+    if (k === 'nome' || k === 'telefono') setScelto(null); // modificato a mano: non è più il cliente scelto
+  };
+
+  // clienti registrati, per i suggerimenti
+  useEffect(() => {
+    if (aperto && !clienti.length) b.listClienti().then(setClienti).catch(() => undefined);
+  }, [aperto, b, clienti.length]);
+
+  const suggerimenti = useMemo(() => {
+    if (scelto || !campoAttivo) return [];
+    const q = (campoAttivo === 'nome' ? f.nome : f.telefono).trim().toLowerCase();
+    if (q.length < 2) return [];
+    const cifre = q.replace(/\D/g, '');
+    return clienti
+      .filter((c) =>
+        campoAttivo === 'telefono'
+          ? cifre.length >= 3 && c.telefono.replace(/\D/g, '').includes(cifre)
+          : `${c.nome} ${c.cognome}`.toLowerCase().includes(q) || `${c.cognome} ${c.nome}`.toLowerCase().includes(q),
+      )
+      .slice(0, 5);
+  }, [clienti, f.nome, f.telefono, campoAttivo, scelto]);
+
+  const scegli = (c: Cliente) => {
+    setF((x) => ({ ...x, nome: `${c.nome} ${c.cognome}`.trim(), telefono: c.telefono }));
+    setScelto(c);
+    setCampoAttivo(null);
+  };
 
   async function invia(e: FormEvent) {
     e.preventDefault();
@@ -120,9 +151,11 @@ export function FormManuale({ b, evento, onFatto }: { b: Backend; evento?: Event
         telefono: normalizzaTelefono(f.telefono),
         persone,
         note: f.note.trim(),
+        ...(scelto ? { clienteId: scelto.id } : {}),
         ...(evento ? { eventoId: evento.id } : { data: new Date(`${f.giorno}T${f.ora}`).getTime() }),
       });
       setF((x) => ({ ...x, nome: '', telefono: '', persone: '', note: '' }));
+      setScelto(null);
       setAperto(false);
       onFatto();
     } catch (err) {
@@ -143,9 +176,24 @@ export function FormManuale({ b, evento, onFatto }: { b: Backend; evento?: Event
     <form className="card stack" onSubmit={invia} noValidate>
       <h3>Nuova prenotazione{evento ? ` · ${evento.titolo}` : ''}</h3>
       <div className="grid2">
-        <label className="field"><span>Nome *</span><input value={f.nome} onChange={set('nome')} maxLength={130} autoFocus /></label>
-        <label className="field"><span>Telefono *</span><input value={f.telefono} onChange={set('telefono')} type="tel" inputMode="tel" /></label>
+        <label className="field"><span>Nome *</span><input value={f.nome} onChange={set('nome')} onFocus={() => setCampoAttivo('nome')} maxLength={130} autoFocus autoComplete="off" /></label>
+        <label className="field"><span>Telefono *</span><input value={f.telefono} onChange={set('telefono')} onFocus={() => setCampoAttivo('telefono')} type="tel" inputMode="tel" autoComplete="off" /></label>
       </div>
+      {suggerimenti.length > 0 && (
+        <div className="suggerimenti" role="listbox" aria-label="Clienti registrati">
+          <div className="muted small">Clienti registrati:</div>
+          {suggerimenti.map((c) => (
+            <button type="button" role="option" aria-selected={false} key={c.id} onClick={() => scegli(c)}>
+              <UserCheck size={14} />
+              <strong>{c.nome} {c.cognome}</strong>
+              <span className="muted">{c.telefono}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {scelto && (
+        <div className="msg ok small">✓ Cliente registrato: la prenotazione comparirà nel suo profilo e riceverà le notifiche.</div>
+      )}
       {!evento && (
         <div className="grid2">
           <label className="field"><span>Data *</span><input type="date" value={f.giorno} onChange={set('giorno')} /></label>
