@@ -33,7 +33,7 @@ const patch = (path, fields) => fetch(`${FS}/${path}`, { method: 'PATCH', header
   await g.click('text=Nuova bottiglia'); await g.fill('input[placeholder^="Es. Primitivo"]', 'Primitivo di Manduria');
   await g.click('button:has-text("Salva")'); await w(g, 1200);
   log((await g.locator('.card.stack h3').allTextContents()).includes('Primitivo di Manduria'), 'gestore: bottiglia creata (60 €, 6 calici)');
-  await g.goto(U + '#/gestione/prenotazioni'); await w(g); await g.click('role=tab[name="Eventi"]'); await w(g, 500);
+  await g.goto(U + '#/gestione/eventi'); await w(g);
   await g.click('text=Nuovo evento'); await g.fill('input[placeholder="Es. Vino & Convivio"]', 'Vinili & Convivio');
   await g.fill('input[type=number] >> nth=0', '4'); await g.click('button:has-text("Salva")'); await w(g, 1200);
   log((await g.locator('.pren strong').allTextContents()).includes('Vinili & Convivio'), 'gestore: evento creato (4 posti)');
@@ -83,8 +83,8 @@ const patch = (path, fields) => fetch(`${FS}/${path}`, { method: 'PATCH', header
   log((await g.locator('.pren').count()) === 2, 'gestore: vede le 2 prenotazioni');
   await g.locator('.pren', { hasText: 'Tavolo' }).locator('button:has-text("Conferma")').click(); await w(g, 1200);
   log((await g.locator('.pren', { hasText: 'Tavolo' }).locator('.badge').textContent()) === 'Confermata', 'gestore: tavolo confermato');
-  await g.click('role=tab[name="Eventi"]'); await w(g, 900);
-  log((await g.locator('.pren .small.muted').first().textContent()).startsWith('2/4'), 'gestore: evento a 2/4 posti');
+  await g.goto(U + '#/gestione/eventi'); await w(g, 900);
+  log((await g.locator('.evento-riga .small.muted').first().textContent()).startsWith('2/4'), 'gestore: evento a 2/4 posti');
   await g.goto(U + '#/gestione/bottiglie'); await w(g);
   await g.click('text=Partecipanti'); await w(g, 900);
   log((await g.locator('table tbody tr').count()) === 3 && (await g.textContent('table')).includes('60'), 'gestore: partecipanti bottiglia (2 quote, totale 60 €)');
@@ -104,9 +104,9 @@ const patch = (path, fields) => fetch(`${FS}/${path}`, { method: 'PATCH', header
   log((await c.locator('.pren', { hasText: 'Tavolo' }).locator('.badge').textContent()) === 'Confermata', 'cliente: vede il tavolo confermato');
   await c.locator('.pren', { hasText: 'Vinili' }).locator('button:has-text("Annulla")').click(); await w(c, 1500);
   log((await c.locator('.pren', { hasText: 'Vinili' }).locator('.badge').textContent()) === 'Annullata', 'cliente: annulla la prenotazione evento');
-  await g.goto(U + '#/gestione/prenotazioni'); await w(g, 1200); await g.click('role=tab[name="Eventi"]'); await w(g, 900);
-  log((await g.locator('.pren .small.muted').first().textContent()).startsWith('0/4'), 'gestore: posti evento tornati liberi (0/4)');
-  await g.click('role=tab[name="Richieste"]'); await w(g, 900);
+  await g.goto(U + '#/gestione/eventi'); await w(g, 1200);
+  log((await g.locator('.evento-riga .small.muted').first().textContent()).startsWith('0/4'), 'gestore: posti evento tornati liberi (0/4)');
+  await g.goto(U + '#/gestione/prenotazioni'); await w(g, 1200);
   await g.locator('.pren', { hasText: 'Vinili' }).locator('button:has-text("Archivia")').click(); await w(g, 1200);
   log(!(await g.locator('.pren', { hasText: 'Vinili' }).count()), 'gestore: prenotazione annullata archiviata');
   await c.goto(U + '#/area'); await w(c, 1800);

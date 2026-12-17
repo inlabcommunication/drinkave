@@ -437,3 +437,11 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .highlights span.ring svg { width: min(22px, 5.6vw); height: min(22px, 5.6vw); }
 .highlights a { font-size: min(.66rem, 2.7vw); letter-spacing: .02em; min-width: 0; }
 .playlist .lettore { width: 100%; border: 0; border-radius: 12px; background: #000; }
+/* filtri prenotazioni */
+.filtri { display: flex; gap: 8px; flex-wrap: wrap; }
+.filtri > button, .filtro-data { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--muted); font-size: .8rem; letter-spacing: .04em; cursor: pointer; position: relative; }
+.filtri > button[aria-pressed='true'], .filtro-data.attivo { border-color: var(--gold); color: var(--gold-2); background: rgba(202, 166, 119, .12); }
+.filtro-data input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
+.evento-riga { width: 100%; cursor: pointer; color: inherit; font: inherit; }
+.evento-riga:hover { border-color: var(--gold); }

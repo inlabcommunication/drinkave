@@ -9,6 +9,7 @@ import type {
   PodcastEpisode,
   Playlist,
   Prenotazione,
+  PrenotazioneManuale,
   Profilo,
   PushResult,
   Quota,
@@ -67,7 +68,9 @@ export interface Backend {
   listQuote(bottigliaId: string): Promise<Quota[]>;
   saveEvento(e: Evento): Promise<void>;
   deleteEvento(id: string): Promise<void>;
-  listPrenotazioni(daData: number): Promise<Prenotazione[]>;
+  listPrenotazioni(daData: number, aData?: number): Promise<Prenotazione[]>;
+  listPrenotazioniEvento(eventoId: string): Promise<Prenotazione[]>;
+  aggiungiPrenotazioneManuale(p: PrenotazioneManuale): Promise<void>;
   setStatoPrenotazione(p: Prenotazione, stato: StatoPrenotazione): Promise<void>;
   /** Toglie le prenotazioni dall'elenco della gestione; il cliente continua a vederle. */
   archiviaPrenotazioni(ids: string[]): Promise<void>;

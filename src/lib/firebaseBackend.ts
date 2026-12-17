@@ -534,12 +534,31 @@ export function creaFirebaseBackend(): Backend {
       await utenteAdmin();
       await deleteDoc(doc(db, 'eventi', id));
     },
-    async listPrenotazioni(daData) {
+    async listPrenotazioni(daData, aData) {
       await utenteAdmin();
-      const s = await getDocs(query(collection(db, 'prenotazioni'), where('data', '>=', Math.round(daData)), orderBy('data')));
+      const vincoli = [where('data', '>=', Math.round(daData)), ...(aData ? [where('data', '<', Math.round(aData))] : []), orderBy('data')];
+      const s = await getDocs(query(collection(db, 'prenotazioni'), ...vincoli));
       return s.docs
         .map((d) => ({ ...(d.data() as Prenotazione), id: d.id, creata: ms(d.data().creata) }))
         .filter((p) => !p.archiviata);
+    },
+    async listPrenotazioniEvento(eventoId) {
+      await utenteAdmin();
+      const s = await getDocs(query(collection(db, 'prenotazioni'), where('eventoId', '==', eventoId)));
+      return s.docs
+        .map((d) => ({ ...(d.data() as Prenotazione), id: d.id, creata: ms(d.data().creata) }))
+        .filter((p) => !p.archiviata)
+        .sort((a, b) => a.creata - b.creata);
+    },
+    async aggiungiPrenotazioneManuale(p) {
+      const u = await utenteAdmin();
+      const r = await fetch('/api/prenotazione-manuale', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await u.getIdToken()}` },
+        body: JSON.stringify(p),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new ErroreUtente(j.errore || 'Salvataggio non riuscito.');
     },
     async archiviaPrenotazioni(ids) {
       await utenteAdmin();

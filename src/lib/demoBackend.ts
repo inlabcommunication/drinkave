@@ -315,9 +315,33 @@ export function creaDemoBackend(): Backend {
       richiediAdmin();
       scrivi('eventi', leggi<Evento[]>('eventi', eventiIniziali).filter((x) => x.id !== id));
     },
-    async listPrenotazioni(daData) {
+    async listPrenotazioni(daData, aData) {
       richiediAdmin();
-      return leggi<Prenotazione[]>('prenotazioni', []).filter((x) => x.data >= daData && !x.archiviata).sort((a, b) => a.data - b.data);
+      return leggi<Prenotazione[]>('prenotazioni', [])
+        .filter((x) => x.data >= daData && (!aData || x.data < aData) && !x.archiviata)
+        .sort((a, b) => a.data - b.data);
+    },
+    async listPrenotazioniEvento(eventoId) {
+      richiediAdmin();
+      return leggi<Prenotazione[]>('prenotazioni', []).filter((x) => x.eventoId === eventoId && !x.archiviata).sort((a, b) => a.creata - b.creata);
+    },
+    async aggiungiPrenotazioneManuale(m) {
+      richiediAdmin();
+      let tipo: 'tavolo' | 'evento' = 'tavolo';
+      let data = m.data ?? Date.now();
+      let eventoTitolo = '';
+      if (m.eventoId) {
+        const ev = leggi<Evento[]>('eventi', eventiIniziali);
+        const e = ev.find((x) => x.id === m.eventoId);
+        if (!e) throw new ErroreUtente('Evento non trovato.');
+        e.postiPrenotati += m.persone ?? 1;
+        scrivi('eventi', ev);
+        tipo = 'evento';
+        data = e.data;
+        eventoTitolo = e.titolo;
+      }
+      const pr: Prenotazione = { id: uid(), tipo, uid: '', nome: m.nome, telefono: m.telefono, data, persone: m.persone ?? 1, note: m.note ?? '', eventoId: m.eventoId ?? '', eventoTitolo, stato: 'confermata', creata: Date.now(), manuale: true };
+      scrivi('prenotazioni', [...leggi<Prenotazione[]>('prenotazioni', []), pr]);
     },
     async archiviaPrenotazioni(ids) {
       richiediAdmin();

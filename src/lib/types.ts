@@ -159,6 +159,8 @@ export interface Prenotazione {
   creata: number;
   /** tolta dall'elenco della gestione (resta visibile al cliente) */
   archiviata?: boolean;
+  /** inserita a mano dal gestore */
+  manuale?: boolean;
 }
 
 export interface RichiestaTavolo {
@@ -180,4 +182,14 @@ export interface Playlist {
   notifica?: boolean;
   /** notifica già inviata (lo segna il server) */
   notificata?: boolean;
+}
+
+/** Prenotazione inserita a mano dal gestore: nome, telefono e data/ora obbligatori (per gli eventi la data è quella dell'evento). */
+export interface PrenotazioneManuale {
+  nome: string;
+  telefono: string;
+  data?: number;
+  persone?: number;
+  note?: string;
+  eventoId?: string;
 }

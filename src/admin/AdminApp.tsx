@@ -1,8 +1,9 @@
-import { BellRing, BookOpen, CalendarDays, KeyRound, ListMusic, LayoutDashboard, LogOut, Mic, Newspaper, Users, Wine } from 'lucide-react';
+import { BellRing, BookOpen, CalendarDays, PartyPopper, KeyRound, ListMusic, LayoutDashboard, LogOut, Mic, Newspaper, Users, Wine } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loading } from '../components/Ui';
 import { backend, ErroreUtente, type Backend } from '../lib/backend';
 import BottiglieAdmin from './BottiglieAdmin';
+import EventiAdmin from './EventiAdmin';
 import ClientiAdmin from './ClientiAdmin';
 import Dashboard from './Dashboard';
 import MenuAdmin from './MenuAdmin';
@@ -16,6 +17,7 @@ import PodcastAdmin from './PodcastAdmin';
 const sezioni = [
   { id: '', label: 'Panoramica', icon: LayoutDashboard },
   { id: 'prenotazioni', label: 'Prenotazioni', icon: CalendarDays },
+  { id: 'eventi', label: 'Eventi', icon: PartyPopper },
   { id: 'menu', label: 'Menu', icon: BookOpen },
   { id: 'bottiglie', label: 'Bottiglie', icon: Wine },
   { id: 'parola', label: 'Parola', icon: KeyRound },
@@ -46,6 +48,7 @@ export default function AdminApp({ sezione }: { sezione: string }) {
     '': Dashboard,
     menu: MenuAdmin,
     prenotazioni: PrenotazioniAdmin,
+    eventi: EventiAdmin,
     bottiglie: BottiglieAdmin,
     parola: ParolaAdmin,
     news: NewsAdmin,
